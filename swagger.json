@@ -1,0 +1,85 @@
+{
+  "openapi": "3.0.0",
+  "info": {
+    "title": "Appointment Service API",
+    "version": "1.0.0"
+  },
+  "servers": [
+    { "url": "https://your-api-url.com" }
+  ],
+  "paths": {
+    "/appointments": {
+      "post": {
+        "summary": "Create a new appointment",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "insuredId": { "type": "string", "example": "01234" },
+                  "scheduleId": { "type": "number", "example": 101 },
+                  "centerId": { "type": "number", "example": 5 },
+                  "specialtyId": { "type": "number", "example": 12 },
+                  "medicId": { "type": "number", "example": 99 },
+                  "date": { "type": "string", "format": "date-time", "example": "2025-10-22T14:30:00Z" },
+                  "countryISO": { "type": "string", "example": "PE" }
+                },
+                "required": ["insuredId", "scheduleId", "countryISO"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": { "description": "Appointment created successfully" },
+          "400": { "description": "Invalid payload" },
+          "500": { "description": "Internal server error" }
+        }
+      }
+    },
+    "/appointments/{insuredId}": {
+      "get": {
+        "summary": "Get appointments by insured ID",
+        "parameters": [
+          {
+            "name": "insuredId",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" },
+            "description": "5-digit insured ID"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "List of appointments",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "appointmentId": { "type": "string" },
+                      "insuredId": { "type": "string" },
+                      "scheduleId": { "type": "number" },
+                      "centerId": { "type": "number" },
+                      "specialtyId": { "type": "number" },
+                      "medicId": { "type": "number" },
+                      "date": { "type": "string", "format": "date-time" },
+                      "countryISO": { "type": "string" },
+                      "requestStatus": { "type": "string" },
+                      "status": { "type": "number" }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": { "description": "Missing insuredId in path" },
+          "500": { "description": "Internal server error" }
+        }
+      }
+    }
+  }
+}

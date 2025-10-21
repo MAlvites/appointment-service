@@ -1,0 +1,232 @@
+service: appointment-service
+
+plugins:
+  - serverless-offline
+  - serverless-openapi-documentation
+
+provider:
+  name: aws
+  runtime: nodejs18.x
+  region: us-east-1
+  environment:
+    DYNAMO_TABLE: AppointmentDynamoDB
+    SNS_TOPIC_ARN: !Ref AppointmentSNS
+    SQS_PE_URL: !Ref SQSPEQueue
+    SQS_CL_URL: !Ref SQSCLQueue
+    SQS_APPROVED_URL: !Ref SQSApprovedQueue
+    EVENT_BUS_NAME: AppointmentEventBridge
+    RDS_HOST: ${env:RDS_HOST}
+    RDS_USER: ${env:RDS_USER}
+    RDS_PASS: ${env:RDS_PASS}
+
+functions:
+  appointment:
+    handler: src/handlers/appointment.handler
+    events:
+      - httpApi:
+          path: /appointments
+          method: POST
+      - httpApi:
+          path: /appointments/{insuredId}
+          method: GET
+      - sqs:
+          arn:
+            Fn::GetAtt:
+              - SQSApprovedQueue
+              - Arn
+    iamRoleStatements:
+      - Effect: Allow
+        Action:
+          - dynamodb:PutItem
+          - dynamodb:Query
+          - dynamodb:GetItem
+          - dynamodb:UpdateItem
+          - sns:Publish
+        Resource: '*'
+
+  appointmentPE:
+    handler: src/handlers/appointment_pe.handler
+    events:
+      - sqs:
+          arn:
+            Fn::GetAtt:
+              - SQSPEQueue
+              - Arn
+    environment:
+      RDS_DB: mysql-pe
+    iamRoleStatements:
+      - Effect: Allow
+        Action:
+          - events:PutEvents
+        Resource: '*'
+
+  appointmentCL:
+    handler: src/handlers/appointment_cl.handler
+    events:
+      - sqs:
+          arn:
+            Fn::GetAtt:
+              - SQSCLQueue
+              - Arn
+    environment:
+      RDS_DB: mysql-cl
+    iamRoleStatements:
+      - Effect: Allow
+        Action:
+          - events:PutEvents
+        Resource: '*'
+
+resources:
+  Resources:
+    # DynamoDB
+    AppointmentDynamoDB:
+      Type: AWS::DynamoDB::Table
+      Properties:
+        TableName: AppointmentDynamoDB
+        AttributeDefinitions:
+          - AttributeName: appointmentId
+            AttributeType: S
+          - AttributeName: countryISO
+            AttributeType: S
+          - AttributeName: scheduleId
+            AttributeType: N
+          - AttributeName: insuredId
+            AttributeType: S
+          - AttributeName: requestStatus
+            AttributeType: S
+          - AttributeName: status
+            AttributeType: N
+        KeySchema:
+          - AttributeName: appointmentId
+            KeyType: HASH
+          - AttributeName: countryISO
+            KeyType: RANGE
+        GlobalSecondaryIndexes:
+          - IndexName: scheduleId-index
+            KeySchema:
+              - AttributeName: scheduleId
+                KeyType: HASH
+            Projection:
+              ProjectionType: ALL
+          - IndexName: insuredId-index
+            KeySchema:
+              - AttributeName: insuredId
+                KeyType: HASH
+            Projection:
+              ProjectionType: ALL
+          - IndexName: requestStatus-index
+            KeySchema:
+              - AttributeName: requestStatus
+                KeyType: HASH
+            Projection:
+              ProjectionType: ALL
+          - IndexName: status-index
+            KeySchema:
+              - AttributeName: status
+                KeyType: HASH
+            Projection:
+              ProjectionType: ALL
+        BillingMode: PAY_PER_REQUEST
+
+    # SNS
+    AppointmentSNS:
+      Type: AWS::SNS::Topic
+      Properties:
+        TopicName: AppointmentSNS
+        DisplayName: "Appointment Notifications"
+
+    # SQS
+    SQSPEQueue:
+      Type: AWS::SQS::Queue
+      Properties:
+        QueueName: SQSPEQueue
+
+    SQSCLQueue:
+      Type: AWS::SQS::Queue
+      Properties:
+        QueueName: SQSCLQueue
+
+    SQSApprovedQueue:
+      Type: AWS::SQS::Queue
+      Properties:
+        QueueName: SQSApprovedQueue
+
+    # EventBridge
+    AppointmentEventBridge:
+      Type: AWS::Events::EventBus
+      Properties:
+        Name: AppointmentEventBridge
+
+    AppointmentApprovedRule:
+      Type: AWS::Events::Rule
+      Properties:
+        EventBusName: !Ref AppointmentEventBridge
+        Name: appointment-approved-rule
+        EventPattern:
+          source:
+            - "appointment.pe"
+            - "appointment.cl"
+          detail-type:
+            - "appointment.confirmed"
+        Targets:
+          - Arn: !GetAtt SQSApprovedQueue.Arn
+            Id: "SendToApprovedSQS"
+
+    # EventBridge → SQS permissions
+    SQSApprovedQueuePolicy:
+      Type: AWS::SQS::QueuePolicy
+      Properties:
+        Queues:
+          - !Ref SQSApprovedQueue
+        PolicyDocument:
+          Version: "2012-10-17"
+          Statement:
+            - Sid: AllowEventBridgeSendMessage
+              Effect: Allow
+              Principal:
+                Service: events.amazonaws.com
+              Action: "sqs:SendMessage"
+              Resource: !GetAtt SQSApprovedQueue.Arn
+
+    # SNS Subscriptions with filters
+    SNSSubscriptionPE:
+      Type: AWS::SNS::Subscription
+      Properties:
+        TopicArn: !Ref AppointmentSNS
+        Protocol: sqs
+        Endpoint: !GetAtt SQSPEQueue.Arn
+        FilterPolicy:
+          countryISO:
+            - "PE"
+
+    SNSSubscriptionCL:
+      Type: AWS::SNS::Subscription
+      Properties:
+        TopicArn: !Ref AppointmentSNS
+        Protocol: sqs
+        Endpoint: !GetAtt SQSCLQueue.Arn
+        FilterPolicy:
+          countryISO:
+            - "CL"
+
+    # SNS → SQS permissions
+    SQSPolicyAllowSNS:
+      Type: AWS::SQS::QueuePolicy
+      Properties:
+        Queues:
+          - !Ref SQSPEQueue
+          - !Ref SQSCLQueue
+        PolicyDocument:
+          Version: "2012-10-17"
+          Statement:
+            - Sid: AllowSNSSendMessage
+              Effect: Allow
+              Principal:
+                Service: sns.amazonaws.com
+              Action: "sqs:SendMessage"
+              Resource:
+                - !GetAtt SQSPEQueue.Arn
+                - !GetAtt SQSCLQueue.Arn
+              Condition:
+                ArnEquals:
+                  aws:SourceArn: !Ref AppointmentSNS

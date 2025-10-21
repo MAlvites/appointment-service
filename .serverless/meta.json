@@ -1,0 +1,3811 @@
+{
+  "C:\\Users\\ASUS\\OneDrive\\Documentos\\Softek\\appointment-service\\serverless.yml": {
+    "versionFramework": "4.21.1",
+    "servicePath": "C:\\Users\\ASUS\\OneDrive\\Documentos\\Softek\\appointment-service\\serverless.yml",
+    "serviceConfigFileName": "serverless.yml",
+    "service": {
+      "service": "appointment-service",
+      "plugins": [
+        "serverless-offline",
+        "serverless-openapi-documentation"
+      ],
+      "provider": {
+        "name": "aws",
+        "runtime": "nodejs18.x",
+        "region": "us-east-1",
+        "environment": {
+          "DYNAMO_TABLE": "AppointmentDynamoDB",
+          "SNS_TOPIC_ARN": {
+            "Ref": "AppointmentSNS"
+          },
+          "SQS_PE_URL": {
+            "Ref": "SQSPEQueue"
+          },
+          "SQS_CL_URL": {
+            "Ref": "SQSCLQueue"
+          },
+          "SQS_APPROVED_URL": {
+            "Ref": "SQSApprovedQueue"
+          },
+          "EVENT_BUS_NAME": "AppointmentEventBridge",
+          "RDS_HOST": "localhost",
+          "RDS_USER": "root",
+          "RDS_PASS": ".Softek."
+        },
+        "stage": "dev",
+        "versionFunctions": true,
+        "compiledCloudFormationTemplate": {
+          "AWSTemplateFormatVersion": "2010-09-09",
+          "Description": "The AWS CloudFormation template for this Serverless application",
+          "Resources": {
+            "AppointmentLogGroup": {
+              "Type": "AWS::Logs::LogGroup",
+              "Properties": {
+                "LogGroupName": "/aws/lambda/appointment-service-dev-appointment"
+              }
+            },
+            "AppointmentPELogGroup": {
+              "Type": "AWS::Logs::LogGroup",
+              "Properties": {
+                "LogGroupName": "/aws/lambda/appointment-service-dev-appointmentPE"
+              }
+            },
+            "AppointmentCLLogGroup": {
+              "Type": "AWS::Logs::LogGroup",
+              "Properties": {
+                "LogGroupName": "/aws/lambda/appointment-service-dev-appointmentCL"
+              }
+            },
+            "IamRoleLambdaExecution": {
+              "Type": "AWS::IAM::Role",
+              "Properties": {
+                "AssumeRolePolicyDocument": {
+                  "Version": "2012-10-17",
+                  "Statement": [
+                    {
+                      "Effect": "Allow",
+                      "Principal": {
+                        "Service": [
+                          "lambda.amazonaws.com"
+                        ]
+                      },
+                      "Action": [
+                        "sts:AssumeRole"
+                      ]
+                    }
+                  ]
+                },
+                "Policies": [
+                  {
+                    "PolicyName": {
+                      "Fn::Join": [
+                        "-",
+                        [
+                          "appointment-service",
+                          "dev",
+                          "lambda"
+                        ]
+                      ]
+                    },
+                    "PolicyDocument": {
+                      "Version": "2012-10-17",
+                      "Statement": [
+                        {
+                          "Effect": "Allow",
+                          "Action": [
+                            "logs:CreateLogStream",
+                            "logs:CreateLogGroup",
+                            "logs:TagResource"
+                          ],
+                          "Resource": [
+                            {
+                              "Fn::Sub": "arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/lambda/appointment-service-dev*:*"
+                            }
+                          ]
+                        },
+                        {
+                          "Effect": "Allow",
+                          "Action": [
+                            "logs:PutLogEvents"
+                          ],
+                          "Resource": [
+                            {
+                              "Fn::Sub": "arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/lambda/appointment-service-dev*:*:*"
+                            }
+                          ]
+                        },
+                        {
+                          "Effect": "Allow",
+                          "Action": [
+                            "sqs:ReceiveMessage",
+                            "sqs:DeleteMessage",
+                            "sqs:GetQueueAttributes"
+                          ],
+                          "Resource": [
+                            {
+                              "Fn::GetAtt": [
+                                "SQSApprovedQueue",
+                                "Arn"
+                              ]
+                            },
+                            {
+                              "Fn::GetAtt": [
+                                "SQSPEQueue",
+                                "Arn"
+                              ]
+                            },
+                            {
+                              "Fn::GetAtt": [
+                                "SQSCLQueue",
+                                "Arn"
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  }
+                ],
+                "Path": "/",
+                "RoleName": {
+                  "Fn::Join": [
+                    "-",
+                    [
+                      "appointment-service",
+                      "dev",
+                      {
+                        "Ref": "AWS::Region"
+                      },
+                      "lambdaRole"
+                    ]
+                  ]
+                }
+              }
+            },
+            "AppointmentLambdaFunction": {
+              "Type": "AWS::Lambda::Function",
+              "Properties": {
+                "Code": {
+                  "S3Bucket": "serverless-framework-deployments-us-east-1-fe035afd-2c4b",
+                  "S3Key": "serverless/appointment-service/dev/1761046578773-2025-10-21T11:36:18.773Z/appointment-service.zip"
+                },
+                "Handler": "src/handlers/appointment.handler",
+                "Runtime": "nodejs18.x",
+                "FunctionName": "appointment-service-dev-appointment",
+                "MemorySize": 1024,
+                "Timeout": 6,
+                "Environment": {
+                  "Variables": {
+                    "DYNAMO_TABLE": "AppointmentDynamoDB",
+                    "SNS_TOPIC_ARN": {
+                      "Ref": "AppointmentSNS"
+                    },
+                    "SQS_PE_URL": {
+                      "Ref": "SQSPEQueue"
+                    },
+                    "SQS_CL_URL": {
+                      "Ref": "SQSCLQueue"
+                    },
+                    "SQS_APPROVED_URL": {
+                      "Ref": "SQSApprovedQueue"
+                    },
+                    "EVENT_BUS_NAME": "AppointmentEventBridge",
+                    "RDS_HOST": "localhost",
+                    "RDS_USER": "root",
+                    "RDS_PASS": ".Softek.",
+                    "NODE_OPTIONS": "--enable-source-maps"
+                  }
+                },
+                "Role": {
+                  "Fn::GetAtt": [
+                    "AppointmentIamRoleLambdaExecution",
+                    "Arn"
+                  ]
+                }
+              },
+              "DependsOn": [
+                "AppointmentIamRoleLambdaExecution",
+                "AppointmentLogGroup"
+              ]
+            },
+            "AppointmentPELambdaFunction": {
+              "Type": "AWS::Lambda::Function",
+              "Properties": {
+                "Code": {
+                  "S3Bucket": "serverless-framework-deployments-us-east-1-fe035afd-2c4b",
+                  "S3Key": "serverless/appointment-service/dev/1761046578773-2025-10-21T11:36:18.773Z/appointment-service.zip"
+                },
+                "Handler": "src/handlers/appointment_pe.handler",
+                "Runtime": "nodejs18.x",
+                "FunctionName": "appointment-service-dev-appointmentPE",
+                "MemorySize": 1024,
+                "Timeout": 6,
+                "Environment": {
+                  "Variables": {
+                    "DYNAMO_TABLE": "AppointmentDynamoDB",
+                    "SNS_TOPIC_ARN": {
+                      "Ref": "AppointmentSNS"
+                    },
+                    "SQS_PE_URL": {
+                      "Ref": "SQSPEQueue"
+                    },
+                    "SQS_CL_URL": {
+                      "Ref": "SQSCLQueue"
+                    },
+                    "SQS_APPROVED_URL": {
+                      "Ref": "SQSApprovedQueue"
+                    },
+                    "EVENT_BUS_NAME": "AppointmentEventBridge",
+                    "RDS_HOST": "localhost",
+                    "RDS_USER": "root",
+                    "RDS_PASS": ".Softek.",
+                    "RDS_DB": "mysql-pe",
+                    "NODE_OPTIONS": "--enable-source-maps"
+                  }
+                },
+                "Role": {
+                  "Fn::GetAtt": [
+                    "AppointmentPEIamRoleLambdaExecution",
+                    "Arn"
+                  ]
+                }
+              },
+              "DependsOn": [
+                "AppointmentPEIamRoleLambdaExecution",
+                "AppointmentPELogGroup"
+              ]
+            },
+            "AppointmentCLLambdaFunction": {
+              "Type": "AWS::Lambda::Function",
+              "Properties": {
+                "Code": {
+                  "S3Bucket": "serverless-framework-deployments-us-east-1-fe035afd-2c4b",
+                  "S3Key": "serverless/appointment-service/dev/1761046578773-2025-10-21T11:36:18.773Z/appointment-service.zip"
+                },
+                "Handler": "src/handlers/appointment_cl.handler",
+                "Runtime": "nodejs18.x",
+                "FunctionName": "appointment-service-dev-appointmentCL",
+                "MemorySize": 1024,
+                "Timeout": 6,
+                "Environment": {
+                  "Variables": {
+                    "DYNAMO_TABLE": "AppointmentDynamoDB",
+                    "SNS_TOPIC_ARN": {
+                      "Ref": "AppointmentSNS"
+                    },
+                    "SQS_PE_URL": {
+                      "Ref": "SQSPEQueue"
+                    },
+                    "SQS_CL_URL": {
+                      "Ref": "SQSCLQueue"
+                    },
+                    "SQS_APPROVED_URL": {
+                      "Ref": "SQSApprovedQueue"
+                    },
+                    "EVENT_BUS_NAME": "AppointmentEventBridge",
+                    "RDS_HOST": "localhost",
+                    "RDS_USER": "root",
+                    "RDS_PASS": ".Softek.",
+                    "RDS_DB": "mysql-cl",
+                    "NODE_OPTIONS": "--enable-source-maps"
+                  }
+                },
+                "Role": {
+                  "Fn::GetAtt": [
+                    "AppointmentCLIamRoleLambdaExecution",
+                    "Arn"
+                  ]
+                }
+              },
+              "DependsOn": [
+                "AppointmentCLIamRoleLambdaExecution",
+                "AppointmentCLLogGroup"
+              ]
+            },
+            "AppointmentLambdaVersionzap07N7sDNkSpXTWKFwSvoEXj5b84cB8geLq8daEtA": {
+              "Type": "AWS::Lambda::Version",
+              "DeletionPolicy": "Retain",
+              "Properties": {
+                "FunctionName": {
+                  "Ref": "AppointmentLambdaFunction"
+                },
+                "CodeSha256": "zwWiCyBo31RB7Nm+YXncTCLdAQCbpR3PzVsqs79ltEw="
+              }
+            },
+            "AppointmentPELambdaVersionyPiLig0SUBGXCF7qcwdAuGFN4WSEB886mfoYjdvgWrQ": {
+              "Type": "AWS::Lambda::Version",
+              "DeletionPolicy": "Retain",
+              "Properties": {
+                "FunctionName": {
+                  "Ref": "AppointmentPELambdaFunction"
+                },
+                "CodeSha256": "zwWiCyBo31RB7Nm+YXncTCLdAQCbpR3PzVsqs79ltEw="
+              }
+            },
+            "AppointmentCLLambdaVersionI7tr9UQwlX2rGMpV8wA9lxY2UM7W21pxIWKpdNLtJ5g": {
+              "Type": "AWS::Lambda::Version",
+              "DeletionPolicy": "Retain",
+              "Properties": {
+                "FunctionName": {
+                  "Ref": "AppointmentCLLambdaFunction"
+                },
+                "CodeSha256": "zwWiCyBo31RB7Nm+YXncTCLdAQCbpR3PzVsqs79ltEw="
+              }
+            },
+            "AppointmentEventSourceMappingSQSSQSApprovedQueue": {
+              "Type": "AWS::Lambda::EventSourceMapping",
+              "DependsOn": "AppointmentIamRoleLambdaExecution",
+              "Properties": {
+                "BatchSize": 10,
+                "EventSourceArn": {
+                  "Fn::GetAtt": [
+                    "SQSApprovedQueue",
+                    "Arn"
+                  ]
+                },
+                "FunctionName": {
+                  "Fn::GetAtt": [
+                    "AppointmentLambdaFunction",
+                    "Arn"
+                  ]
+                },
+                "Enabled": true
+              }
+            },
+            "AppointmentPEEventSourceMappingSQSSQSPEQueue": {
+              "Type": "AWS::Lambda::EventSourceMapping",
+              "DependsOn": "AppointmentPEIamRoleLambdaExecution",
+              "Properties": {
+                "BatchSize": 10,
+                "EventSourceArn": {
+                  "Fn::GetAtt": [
+                    "SQSPEQueue",
+                    "Arn"
+                  ]
+                },
+                "FunctionName": {
+                  "Fn::GetAtt": [
+                    "AppointmentPELambdaFunction",
+                    "Arn"
+                  ]
+                },
+                "Enabled": true
+              }
+            },
+            "AppointmentCLEventSourceMappingSQSSQSCLQueue": {
+              "Type": "AWS::Lambda::EventSourceMapping",
+              "DependsOn": "AppointmentCLIamRoleLambdaExecution",
+              "Properties": {
+                "BatchSize": 10,
+                "EventSourceArn": {
+                  "Fn::GetAtt": [
+                    "SQSCLQueue",
+                    "Arn"
+                  ]
+                },
+                "FunctionName": {
+                  "Fn::GetAtt": [
+                    "AppointmentCLLambdaFunction",
+                    "Arn"
+                  ]
+                },
+                "Enabled": true
+              }
+            },
+            "HttpApi": {
+              "Type": "AWS::ApiGatewayV2::Api",
+              "Properties": {
+                "Name": "dev-appointment-service",
+                "ProtocolType": "HTTP"
+              }
+            },
+            "HttpApiStage": {
+              "Type": "AWS::ApiGatewayV2::Stage",
+              "Properties": {
+                "ApiId": {
+                  "Ref": "HttpApi"
+                },
+                "StageName": "$default",
+                "AutoDeploy": true,
+                "DefaultRouteSettings": {
+                  "DetailedMetricsEnabled": false
+                }
+              }
+            },
+            "AppointmentLambdaPermissionHttpApi": {
+              "Type": "AWS::Lambda::Permission",
+              "Properties": {
+                "FunctionName": {
+                  "Fn::GetAtt": [
+                    "AppointmentLambdaFunction",
+                    "Arn"
+                  ]
+                },
+                "Action": "lambda:InvokeFunction",
+                "Principal": "apigateway.amazonaws.com",
+                "SourceArn": {
+                  "Fn::Join": [
+                    "",
+                    [
+                      "arn:",
+                      {
+                        "Ref": "AWS::Partition"
+                      },
+                      ":execute-api:",
+                      {
+                        "Ref": "AWS::Region"
+                      },
+                      ":",
+                      {
+                        "Ref": "AWS::AccountId"
+                      },
+                      ":",
+                      {
+                        "Ref": "HttpApi"
+                      },
+                      "/*"
+                    ]
+                  ]
+                }
+              }
+            },
+            "HttpApiIntegrationAppointment": {
+              "Type": "AWS::ApiGatewayV2::Integration",
+              "Properties": {
+                "ApiId": {
+                  "Ref": "HttpApi"
+                },
+                "IntegrationType": "AWS_PROXY",
+                "IntegrationUri": {
+                  "Fn::GetAtt": [
+                    "AppointmentLambdaFunction",
+                    "Arn"
+                  ]
+                },
+                "PayloadFormatVersion": "2.0",
+                "TimeoutInMillis": 30000
+              }
+            },
+            "HttpApiRoutePostAppointments": {
+              "Type": "AWS::ApiGatewayV2::Route",
+              "Properties": {
+                "ApiId": {
+                  "Ref": "HttpApi"
+                },
+                "RouteKey": "POST /appointments",
+                "Target": {
+                  "Fn::Join": [
+                    "/",
+                    [
+                      "integrations",
+                      {
+                        "Ref": "HttpApiIntegrationAppointment"
+                      }
+                    ]
+                  ]
+                }
+              },
+              "DependsOn": "HttpApiIntegrationAppointment"
+            },
+            "HttpApiRouteGetAppointmentsInsuredidVar": {
+              "Type": "AWS::ApiGatewayV2::Route",
+              "Properties": {
+                "ApiId": {
+                  "Ref": "HttpApi"
+                },
+                "RouteKey": "GET /appointments/{insuredId}",
+                "Target": {
+                  "Fn::Join": [
+                    "/",
+                    [
+                      "integrations",
+                      {
+                        "Ref": "HttpApiIntegrationAppointment"
+                      }
+                    ]
+                  ]
+                }
+              },
+              "DependsOn": "HttpApiIntegrationAppointment"
+            },
+            "AppointmentIamRoleLambdaExecution": {
+              "Type": "AWS::IAM::Role",
+              "Properties": {
+                "AssumeRolePolicyDocument": {
+                  "Version": "2012-10-17",
+                  "Statement": [
+                    {
+                      "Effect": "Allow",
+                      "Principal": {
+                        "Service": [
+                          "lambda.amazonaws.com"
+                        ]
+                      },
+                      "Action": [
+                        "sts:AssumeRole"
+                      ]
+                    }
+                  ]
+                },
+                "Policies": [
+                  {
+                    "PolicyName": {
+                      "Fn::Join": [
+                        "-",
+                        [
+                          "appointment-service",
+                          "dev",
+                          "lambda"
+                        ]
+                      ]
+                    },
+                    "PolicyDocument": {
+                      "Version": "2012-10-17",
+                      "Statement": [
+                        {
+                          "Effect": "Allow",
+                          "Action": [
+                            "logs:CreateLogStream",
+                            "logs:CreateLogGroup",
+                            "logs:PutLogEvents"
+                          ],
+                          "Resource": [
+                            {
+                              "Fn::Sub": "arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/lambda/appointment-service-dev-appointment:*:*"
+                            }
+                          ]
+                        },
+                        {
+                          "Effect": "Allow",
+                          "Action": [
+                            "sqs:ReceiveMessage",
+                            "sqs:DeleteMessage",
+                            "sqs:GetQueueAttributes"
+                          ],
+                          "Resource": [
+                            {
+                              "Fn::GetAtt": [
+                                "SQSApprovedQueue",
+                                "Arn"
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "Effect": "Allow",
+                          "Action": [
+                            "dynamodb:PutItem",
+                            "dynamodb:Query",
+                            "dynamodb:GetItem",
+                            "dynamodb:UpdateItem",
+                            "sns:Publish"
+                          ],
+                          "Resource": "*"
+                        }
+                      ]
+                    }
+                  }
+                ],
+                "Path": "/",
+                "RoleName": {
+                  "Fn::Join": [
+                    "-",
+                    [
+                      "appointment-service",
+                      "dev",
+                      "appointment",
+                      {
+                        "Ref": "AWS::Region"
+                      },
+                      "lambdaRole"
+                    ]
+                  ]
+                },
+                "ManagedPolicyArns": []
+              }
+            },
+            "AppointmentPEIamRoleLambdaExecution": {
+              "Type": "AWS::IAM::Role",
+              "Properties": {
+                "AssumeRolePolicyDocument": {
+                  "Version": "2012-10-17",
+                  "Statement": [
+                    {
+                      "Effect": "Allow",
+                      "Principal": {
+                        "Service": [
+                          "lambda.amazonaws.com"
+                        ]
+                      },
+                      "Action": [
+                        "sts:AssumeRole"
+                      ]
+                    }
+                  ]
+                },
+                "Policies": [
+                  {
+                    "PolicyName": {
+                      "Fn::Join": [
+                        "-",
+                        [
+                          "appointment-service",
+                          "dev",
+                          "lambda"
+                        ]
+                      ]
+                    },
+                    "PolicyDocument": {
+                      "Version": "2012-10-17",
+                      "Statement": [
+                        {
+                          "Effect": "Allow",
+                          "Action": [
+                            "logs:CreateLogStream",
+                            "logs:CreateLogGroup",
+                            "logs:PutLogEvents"
+                          ],
+                          "Resource": [
+                            {
+                              "Fn::Sub": "arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/lambda/appointment-service-dev-appointmentPE:*:*"
+                            }
+                          ]
+                        },
+                        {
+                          "Effect": "Allow",
+                          "Action": [
+                            "sqs:ReceiveMessage",
+                            "sqs:DeleteMessage",
+                            "sqs:GetQueueAttributes"
+                          ],
+                          "Resource": [
+                            {
+                              "Fn::GetAtt": [
+                                "SQSPEQueue",
+                                "Arn"
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "Effect": "Allow",
+                          "Action": [
+                            "events:PutEvents"
+                          ],
+                          "Resource": "*"
+                        }
+                      ]
+                    }
+                  }
+                ],
+                "Path": "/",
+                "RoleName": {
+                  "Fn::Join": [
+                    "-",
+                    [
+                      "appointment-service",
+                      "dev",
+                      "appointmentPE",
+                      {
+                        "Ref": "AWS::Region"
+                      },
+                      "lambdaRole"
+                    ]
+                  ]
+                },
+                "ManagedPolicyArns": []
+              }
+            },
+            "AppointmentCLIamRoleLambdaExecution": {
+              "Type": "AWS::IAM::Role",
+              "Properties": {
+                "AssumeRolePolicyDocument": {
+                  "Version": "2012-10-17",
+                  "Statement": [
+                    {
+                      "Effect": "Allow",
+                      "Principal": {
+                        "Service": [
+                          "lambda.amazonaws.com"
+                        ]
+                      },
+                      "Action": [
+                        "sts:AssumeRole"
+                      ]
+                    }
+                  ]
+                },
+                "Policies": [
+                  {
+                    "PolicyName": {
+                      "Fn::Join": [
+                        "-",
+                        [
+                          "appointment-service",
+                          "dev",
+                          "lambda"
+                        ]
+                      ]
+                    },
+                    "PolicyDocument": {
+                      "Version": "2012-10-17",
+                      "Statement": [
+                        {
+                          "Effect": "Allow",
+                          "Action": [
+                            "logs:CreateLogStream",
+                            "logs:CreateLogGroup",
+                            "logs:PutLogEvents"
+                          ],
+                          "Resource": [
+                            {
+                              "Fn::Sub": "arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/lambda/appointment-service-dev-appointmentCL:*:*"
+                            }
+                          ]
+                        },
+                        {
+                          "Effect": "Allow",
+                          "Action": [
+                            "sqs:ReceiveMessage",
+                            "sqs:DeleteMessage",
+                            "sqs:GetQueueAttributes"
+                          ],
+                          "Resource": [
+                            {
+                              "Fn::GetAtt": [
+                                "SQSCLQueue",
+                                "Arn"
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "Effect": "Allow",
+                          "Action": [
+                            "events:PutEvents"
+                          ],
+                          "Resource": "*"
+                        }
+                      ]
+                    }
+                  }
+                ],
+                "Path": "/",
+                "RoleName": {
+                  "Fn::Join": [
+                    "-",
+                    [
+                      "appointment-service",
+                      "dev",
+                      "appointmentCL",
+                      {
+                        "Ref": "AWS::Region"
+                      },
+                      "lambdaRole"
+                    ]
+                  ]
+                },
+                "ManagedPolicyArns": []
+              }
+            },
+            "AppointmentDynamoDB": {
+              "Type": "AWS::DynamoDB::Table",
+              "Properties": {
+                "TableName": "AppointmentDynamoDB",
+                "AttributeDefinitions": [
+                  {
+                    "AttributeName": "appointmentId",
+                    "AttributeType": "S"
+                  },
+                  {
+                    "AttributeName": "countryISO",
+                    "AttributeType": "S"
+                  },
+                  {
+                    "AttributeName": "scheduleId",
+                    "AttributeType": "N"
+                  },
+                  {
+                    "AttributeName": "insuredId",
+                    "AttributeType": "S"
+                  },
+                  {
+                    "AttributeName": "requestStatus",
+                    "AttributeType": "S"
+                  },
+                  {
+                    "AttributeName": "status",
+                    "AttributeType": "N"
+                  }
+                ],
+                "KeySchema": [
+                  {
+                    "AttributeName": "appointmentId",
+                    "KeyType": "HASH"
+                  },
+                  {
+                    "AttributeName": "countryISO",
+                    "KeyType": "RANGE"
+                  }
+                ],
+                "GlobalSecondaryIndexes": [
+                  {
+                    "IndexName": "scheduleId-index",
+                    "KeySchema": [
+                      {
+                        "AttributeName": "scheduleId",
+                        "KeyType": "HASH"
+                      }
+                    ],
+                    "Projection": {
+                      "ProjectionType": "ALL"
+                    }
+                  },
+                  {
+                    "IndexName": "insuredId-index",
+                    "KeySchema": [
+                      {
+                        "AttributeName": "insuredId",
+                        "KeyType": "HASH"
+                      }
+                    ],
+                    "Projection": {
+                      "ProjectionType": "ALL"
+                    }
+                  },
+                  {
+                    "IndexName": "requestStatus-index",
+                    "KeySchema": [
+                      {
+                        "AttributeName": "requestStatus",
+                        "KeyType": "HASH"
+                      }
+                    ],
+                    "Projection": {
+                      "ProjectionType": "ALL"
+                    }
+                  },
+                  {
+                    "IndexName": "status-index",
+                    "KeySchema": [
+                      {
+                        "AttributeName": "status",
+                        "KeyType": "HASH"
+                      }
+                    ],
+                    "Projection": {
+                      "ProjectionType": "ALL"
+                    }
+                  }
+                ],
+                "BillingMode": "PAY_PER_REQUEST"
+              }
+            },
+            "AppointmentSNS": {
+              "Type": "AWS::SNS::Topic",
+              "Properties": {
+                "TopicName": "AppointmentSNS",
+                "DisplayName": "Appointment Notifications"
+              }
+            },
+            "SQSPEQueue": {
+              "Type": "AWS::SQS::Queue",
+              "Properties": {
+                "QueueName": "SQSPEQueue"
+              }
+            },
+            "SQSCLQueue": {
+              "Type": "AWS::SQS::Queue",
+              "Properties": {
+                "QueueName": "SQSCLQueue"
+              }
+            },
+            "SQSApprovedQueue": {
+              "Type": "AWS::SQS::Queue",
+              "Properties": {
+                "QueueName": "SQSApprovedQueue"
+              }
+            },
+            "AppointmentEventBridge": {
+              "Type": "AWS::Events::EventBus",
+              "Properties": {
+                "Name": "AppointmentEventBridge"
+              }
+            },
+            "AppointmentApprovedRule": {
+              "Type": "AWS::Events::Rule",
+              "Properties": {
+                "EventBusName": {
+                  "Ref": "AppointmentEventBridge"
+                },
+                "Name": "appointment-approved-rule",
+                "EventPattern": {
+                  "source": [
+                    "appointment.pe",
+                    "appointment.cl"
+                  ],
+                  "detail-type": [
+                    "appointment.confirmed"
+                  ]
+                },
+                "Targets": [
+                  {
+                    "Arn": {
+                      "Fn::GetAtt": [
+                        "SQSApprovedQueue",
+                        "Arn"
+                      ]
+                    },
+                    "Id": "SendToApprovedSQS"
+                  }
+                ]
+              }
+            },
+            "SQSApprovedQueuePolicy": {
+              "Type": "AWS::SQS::QueuePolicy",
+              "Properties": {
+                "Queues": [
+                  {
+                    "Ref": "SQSApprovedQueue"
+                  }
+                ],
+                "PolicyDocument": {
+                  "Version": "2012-10-17",
+                  "Statement": [
+                    {
+                      "Sid": "AllowEventBridgeSendMessage",
+                      "Effect": "Allow",
+                      "Principal": {
+                        "Service": "events.amazonaws.com"
+                      },
+                      "Action": "sqs:SendMessage",
+                      "Resource": {
+                        "Fn::GetAtt": [
+                          "SQSApprovedQueue",
+                          "Arn"
+                        ]
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            "SNSSubscriptionPE": {
+              "Type": "AWS::SNS::Subscription",
+              "Properties": {
+                "TopicArn": {
+                  "Ref": "AppointmentSNS"
+                },
+                "Protocol": "sqs",
+                "Endpoint": {
+                  "Fn::GetAtt": [
+                    "SQSPEQueue",
+                    "Arn"
+                  ]
+                },
+                "FilterPolicy": {
+                  "countryISO": [
+                    "PE"
+                  ]
+                }
+              }
+            },
+            "SNSSubscriptionCL": {
+              "Type": "AWS::SNS::Subscription",
+              "Properties": {
+                "TopicArn": {
+                  "Ref": "AppointmentSNS"
+                },
+                "Protocol": "sqs",
+                "Endpoint": {
+                  "Fn::GetAtt": [
+                    "SQSCLQueue",
+                    "Arn"
+                  ]
+                },
+                "FilterPolicy": {
+                  "countryISO": [
+                    "CL"
+                  ]
+                }
+              }
+            },
+            "SQSPolicyAllowSNS": {
+              "Type": "AWS::SQS::QueuePolicy",
+              "Properties": {
+                "Queues": [
+                  {
+                    "Ref": "SQSPEQueue"
+                  },
+                  {
+                    "Ref": "SQSCLQueue"
+                  }
+                ],
+                "PolicyDocument": {
+                  "Version": "2012-10-17",
+                  "Statement": [
+                    {
+                      "Sid": "AllowSNSSendMessage",
+                      "Effect": "Allow",
+                      "Principal": {
+                        "Service": "sns.amazonaws.com"
+                      },
+                      "Action": "sqs:SendMessage",
+                      "Resource": [
+                        {
+                          "Fn::GetAtt": [
+                            "SQSPEQueue",
+                            "Arn"
+                          ]
+                        },
+                        {
+                          "Fn::GetAtt": [
+                            "SQSCLQueue",
+                            "Arn"
+                          ]
+                        }
+                      ],
+                      "Condition": {
+                        "ArnEquals": {
+                          "aws:SourceArn": {
+                            "Ref": "AppointmentSNS"
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "Outputs": {
+            "ServerlessDeploymentBucketName": {
+              "Value": "serverless-framework-deployments-us-east-1-fe035afd-2c4b",
+              "Export": {
+                "Name": "sls-appointment-service-dev-ServerlessDeploymentBucketName"
+              }
+            },
+            "AppointmentLambdaFunctionQualifiedArn": {
+              "Description": "Current Lambda function version",
+              "Value": {
+                "Ref": "AppointmentLambdaVersionzap07N7sDNkSpXTWKFwSvoEXj5b84cB8geLq8daEtA"
+              },
+              "Export": {
+                "Name": "sls-appointment-service-dev-AppointmentLambdaFunctionQualifiedArn"
+              }
+            },
+            "AppointmentPELambdaFunctionQualifiedArn": {
+              "Description": "Current Lambda function version",
+              "Value": {
+                "Ref": "AppointmentPELambdaVersionyPiLig0SUBGXCF7qcwdAuGFN4WSEB886mfoYjdvgWrQ"
+              },
+              "Export": {
+                "Name": "sls-appointment-service-dev-AppointmentPELambdaFunctionQualifiedArn"
+              }
+            },
+            "AppointmentCLLambdaFunctionQualifiedArn": {
+              "Description": "Current Lambda function version",
+              "Value": {
+                "Ref": "AppointmentCLLambdaVersionI7tr9UQwlX2rGMpV8wA9lxY2UM7W21pxIWKpdNLtJ5g"
+              },
+              "Export": {
+                "Name": "sls-appointment-service-dev-AppointmentCLLambdaFunctionQualifiedArn"
+              }
+            },
+            "HttpApiId": {
+              "Description": "Id of the HTTP API",
+              "Value": {
+                "Ref": "HttpApi"
+              },
+              "Export": {
+                "Name": "sls-appointment-service-dev-HttpApiId"
+              }
+            },
+            "HttpApiUrl": {
+              "Description": "URL of the HTTP API",
+              "Value": {
+                "Fn::Join": [
+                  "",
+                  [
+                    "https://",
+                    {
+                      "Ref": "HttpApi"
+                    },
+                    ".execute-api.",
+                    {
+                      "Ref": "AWS::Region"
+                    },
+                    ".",
+                    {
+                      "Ref": "AWS::URLSuffix"
+                    }
+                  ]
+                ]
+              },
+              "Export": {
+                "Name": "sls-appointment-service-dev-HttpApiUrl"
+              }
+            }
+          }
+        },
+        "vpc": {}
+      },
+      "functions": {
+        "appointment": {
+          "handler": "src/handlers/appointment.handler",
+          "events": [
+            {
+              "httpApi": {
+                "path": "/appointments",
+                "method": "POST"
+              },
+              "resolvedMethod": "POST",
+              "resolvedPath": "/appointments"
+            },
+            {
+              "httpApi": {
+                "path": "/appointments/{insuredId}",
+                "method": "GET"
+              },
+              "resolvedMethod": "GET",
+              "resolvedPath": "/appointments/{insuredId}"
+            },
+            {
+              "sqs": {
+                "arn": {
+                  "Fn::GetAtt": [
+                    "SQSApprovedQueue",
+                    "Arn"
+                  ]
+                }
+              }
+            }
+          ],
+          "iamRoleStatements": [
+            {
+              "Effect": "Allow",
+              "Action": [
+                "dynamodb:PutItem",
+                "dynamodb:Query",
+                "dynamodb:GetItem",
+                "dynamodb:UpdateItem",
+                "sns:Publish"
+              ],
+              "Resource": "*"
+            }
+          ],
+          "name": "appointment-service-dev-appointment",
+          "environment": {
+            "NODE_OPTIONS": "--enable-source-maps"
+          },
+          "package": {},
+          "memory": 1024,
+          "timeout": 6,
+          "runtime": "nodejs18.x",
+          "vpc": {},
+          "versionLogicalId": "AppointmentLambdaVersionzap07N7sDNkSpXTWKFwSvoEXj5b84cB8geLq8daEtA"
+        },
+        "appointmentPE": {
+          "handler": "src/handlers/appointment_pe.handler",
+          "events": [
+            {
+              "sqs": {
+                "arn": {
+                  "Fn::GetAtt": [
+                    "SQSPEQueue",
+                    "Arn"
+                  ]
+                }
+              }
+            }
+          ],
+          "environment": {
+            "RDS_DB": "mysql-pe",
+            "NODE_OPTIONS": "--enable-source-maps"
+          },
+          "iamRoleStatements": [
+            {
+              "Effect": "Allow",
+              "Action": [
+                "events:PutEvents"
+              ],
+              "Resource": "*"
+            }
+          ],
+          "name": "appointment-service-dev-appointmentPE",
+          "package": {},
+          "memory": 1024,
+          "timeout": 6,
+          "runtime": "nodejs18.x",
+          "vpc": {},
+          "versionLogicalId": "AppointmentPELambdaVersionyPiLig0SUBGXCF7qcwdAuGFN4WSEB886mfoYjdvgWrQ"
+        },
+        "appointmentCL": {
+          "handler": "src/handlers/appointment_cl.handler",
+          "events": [
+            {
+              "sqs": {
+                "arn": {
+                  "Fn::GetAtt": [
+                    "SQSCLQueue",
+                    "Arn"
+                  ]
+                }
+              }
+            }
+          ],
+          "environment": {
+            "RDS_DB": "mysql-cl",
+            "NODE_OPTIONS": "--enable-source-maps"
+          },
+          "iamRoleStatements": [
+            {
+              "Effect": "Allow",
+              "Action": [
+                "events:PutEvents"
+              ],
+              "Resource": "*"
+            }
+          ],
+          "name": "appointment-service-dev-appointmentCL",
+          "package": {},
+          "memory": 1024,
+          "timeout": 6,
+          "runtime": "nodejs18.x",
+          "vpc": {},
+          "versionLogicalId": "AppointmentCLLambdaVersionI7tr9UQwlX2rGMpV8wA9lxY2UM7W21pxIWKpdNLtJ5g"
+        }
+      },
+      "resources": {
+        "Resources": {
+          "AppointmentDynamoDB": {
+            "Type": "AWS::DynamoDB::Table",
+            "Properties": {
+              "TableName": "AppointmentDynamoDB",
+              "AttributeDefinitions": [
+                {
+                  "AttributeName": "appointmentId",
+                  "AttributeType": "S"
+                },
+                {
+                  "AttributeName": "countryISO",
+                  "AttributeType": "S"
+                },
+                {
+                  "AttributeName": "scheduleId",
+                  "AttributeType": "N"
+                },
+                {
+                  "AttributeName": "insuredId",
+                  "AttributeType": "S"
+                },
+                {
+                  "AttributeName": "requestStatus",
+                  "AttributeType": "S"
+                },
+                {
+                  "AttributeName": "status",
+                  "AttributeType": "N"
+                }
+              ],
+              "KeySchema": [
+                {
+                  "AttributeName": "appointmentId",
+                  "KeyType": "HASH"
+                },
+                {
+                  "AttributeName": "countryISO",
+                  "KeyType": "RANGE"
+                }
+              ],
+              "GlobalSecondaryIndexes": [
+                {
+                  "IndexName": "scheduleId-index",
+                  "KeySchema": [
+                    {
+                      "AttributeName": "scheduleId",
+                      "KeyType": "HASH"
+                    }
+                  ],
+                  "Projection": {
+                    "ProjectionType": "ALL"
+                  }
+                },
+                {
+                  "IndexName": "insuredId-index",
+                  "KeySchema": [
+                    {
+                      "AttributeName": "insuredId",
+                      "KeyType": "HASH"
+                    }
+                  ],
+                  "Projection": {
+                    "ProjectionType": "ALL"
+                  }
+                },
+                {
+                  "IndexName": "requestStatus-index",
+                  "KeySchema": [
+                    {
+                      "AttributeName": "requestStatus",
+                      "KeyType": "HASH"
+                    }
+                  ],
+                  "Projection": {
+                    "ProjectionType": "ALL"
+                  }
+                },
+                {
+                  "IndexName": "status-index",
+                  "KeySchema": [
+                    {
+                      "AttributeName": "status",
+                      "KeyType": "HASH"
+                    }
+                  ],
+                  "Projection": {
+                    "ProjectionType": "ALL"
+                  }
+                }
+              ],
+              "BillingMode": "PAY_PER_REQUEST"
+            }
+          },
+          "AppointmentSNS": {
+            "Type": "AWS::SNS::Topic",
+            "Properties": {
+              "TopicName": "AppointmentSNS",
+              "DisplayName": "Appointment Notifications"
+            }
+          },
+          "SQSPEQueue": {
+            "Type": "AWS::SQS::Queue",
+            "Properties": {
+              "QueueName": "SQSPEQueue"
+            }
+          },
+          "SQSCLQueue": {
+            "Type": "AWS::SQS::Queue",
+            "Properties": {
+              "QueueName": "SQSCLQueue"
+            }
+          },
+          "SQSApprovedQueue": {
+            "Type": "AWS::SQS::Queue",
+            "Properties": {
+              "QueueName": "SQSApprovedQueue"
+            }
+          },
+          "AppointmentEventBridge": {
+            "Type": "AWS::Events::EventBus",
+            "Properties": {
+              "Name": "AppointmentEventBridge"
+            }
+          },
+          "AppointmentApprovedRule": {
+            "Type": "AWS::Events::Rule",
+            "Properties": {
+              "EventBusName": {
+                "Ref": "AppointmentEventBridge"
+              },
+              "Name": "appointment-approved-rule",
+              "EventPattern": {
+                "source": [
+                  "appointment.pe",
+                  "appointment.cl"
+                ],
+                "detail-type": [
+                  "appointment.confirmed"
+                ]
+              },
+              "Targets": [
+                {
+                  "Arn": {
+                    "Fn::GetAtt": [
+                      "SQSApprovedQueue",
+                      "Arn"
+                    ]
+                  },
+                  "Id": "SendToApprovedSQS"
+                }
+              ]
+            }
+          },
+          "SQSApprovedQueuePolicy": {
+            "Type": "AWS::SQS::QueuePolicy",
+            "Properties": {
+              "Queues": [
+                {
+                  "Ref": "SQSApprovedQueue"
+                }
+              ],
+              "PolicyDocument": {
+                "Version": "2012-10-17",
+                "Statement": [
+                  {
+                    "Sid": "AllowEventBridgeSendMessage",
+                    "Effect": "Allow",
+                    "Principal": {
+                      "Service": "events.amazonaws.com"
+                    },
+                    "Action": "sqs:SendMessage",
+                    "Resource": {
+                      "Fn::GetAtt": [
+                        "SQSApprovedQueue",
+                        "Arn"
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          "SNSSubscriptionPE": {
+            "Type": "AWS::SNS::Subscription",
+            "Properties": {
+              "TopicArn": {
+                "Ref": "AppointmentSNS"
+              },
+              "Protocol": "sqs",
+              "Endpoint": {
+                "Fn::GetAtt": [
+                  "SQSPEQueue",
+                  "Arn"
+                ]
+              },
+              "FilterPolicy": {
+                "countryISO": [
+                  "PE"
+                ]
+              }
+            }
+          },
+          "SNSSubscriptionCL": {
+            "Type": "AWS::SNS::Subscription",
+            "Properties": {
+              "TopicArn": {
+                "Ref": "AppointmentSNS"
+              },
+              "Protocol": "sqs",
+              "Endpoint": {
+                "Fn::GetAtt": [
+                  "SQSCLQueue",
+                  "Arn"
+                ]
+              },
+              "FilterPolicy": {
+                "countryISO": [
+                  "CL"
+                ]
+              }
+            }
+          },
+          "SQSPolicyAllowSNS": {
+            "Type": "AWS::SQS::QueuePolicy",
+            "Properties": {
+              "Queues": [
+                {
+                  "Ref": "SQSPEQueue"
+                },
+                {
+                  "Ref": "SQSCLQueue"
+                }
+              ],
+              "PolicyDocument": {
+                "Version": "2012-10-17",
+                "Statement": [
+                  {
+                    "Sid": "AllowSNSSendMessage",
+                    "Effect": "Allow",
+                    "Principal": {
+                      "Service": "sns.amazonaws.com"
+                    },
+                    "Action": "sqs:SendMessage",
+                    "Resource": [
+                      {
+                        "Fn::GetAtt": [
+                          "SQSPEQueue",
+                          "Arn"
+                        ]
+                      },
+                      {
+                        "Fn::GetAtt": [
+                          "SQSCLQueue",
+                          "Arn"
+                        ]
+                      }
+                    ],
+                    "Condition": {
+                      "ArnEquals": {
+                        "aws:SourceArn": {
+                          "Ref": "AppointmentSNS"
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "Outputs": {}
+      }
+    },
+    "provider": {
+      "name": "aws",
+      "runtime": "nodejs18.x",
+      "region": "us-east-1",
+      "environment": {
+        "DYNAMO_TABLE": "AppointmentDynamoDB",
+        "SNS_TOPIC_ARN": {
+          "Ref": "AppointmentSNS"
+        },
+        "SQS_PE_URL": {
+          "Ref": "SQSPEQueue"
+        },
+        "SQS_CL_URL": {
+          "Ref": "SQSCLQueue"
+        },
+        "SQS_APPROVED_URL": {
+          "Ref": "SQSApprovedQueue"
+        },
+        "EVENT_BUS_NAME": "AppointmentEventBridge",
+        "RDS_HOST": "localhost",
+        "RDS_USER": "root",
+        "RDS_PASS": ".Softek."
+      },
+      "stage": "dev",
+      "versionFunctions": true,
+      "compiledCloudFormationTemplate": {
+        "AWSTemplateFormatVersion": "2010-09-09",
+        "Description": "The AWS CloudFormation template for this Serverless application",
+        "Resources": {
+          "AppointmentLogGroup": {
+            "Type": "AWS::Logs::LogGroup",
+            "Properties": {
+              "LogGroupName": "/aws/lambda/appointment-service-dev-appointment"
+            }
+          },
+          "AppointmentPELogGroup": {
+            "Type": "AWS::Logs::LogGroup",
+            "Properties": {
+              "LogGroupName": "/aws/lambda/appointment-service-dev-appointmentPE"
+            }
+          },
+          "AppointmentCLLogGroup": {
+            "Type": "AWS::Logs::LogGroup",
+            "Properties": {
+              "LogGroupName": "/aws/lambda/appointment-service-dev-appointmentCL"
+            }
+          },
+          "IamRoleLambdaExecution": {
+            "Type": "AWS::IAM::Role",
+            "Properties": {
+              "AssumeRolePolicyDocument": {
+                "Version": "2012-10-17",
+                "Statement": [
+                  {
+                    "Effect": "Allow",
+                    "Principal": {
+                      "Service": [
+                        "lambda.amazonaws.com"
+                      ]
+                    },
+                    "Action": [
+                      "sts:AssumeRole"
+                    ]
+                  }
+                ]
+              },
+              "Policies": [
+                {
+                  "PolicyName": {
+                    "Fn::Join": [
+                      "-",
+                      [
+                        "appointment-service",
+                        "dev",
+                        "lambda"
+                      ]
+                    ]
+                  },
+                  "PolicyDocument": {
+                    "Version": "2012-10-17",
+                    "Statement": [
+                      {
+                        "Effect": "Allow",
+                        "Action": [
+                          "logs:CreateLogStream",
+                          "logs:CreateLogGroup",
+                          "logs:TagResource"
+                        ],
+                        "Resource": [
+                          {
+                            "Fn::Sub": "arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/lambda/appointment-service-dev*:*"
+                          }
+                        ]
+                      },
+                      {
+                        "Effect": "Allow",
+                        "Action": [
+                          "logs:PutLogEvents"
+                        ],
+                        "Resource": [
+                          {
+                            "Fn::Sub": "arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/lambda/appointment-service-dev*:*:*"
+                          }
+                        ]
+                      },
+                      {
+                        "Effect": "Allow",
+                        "Action": [
+                          "sqs:ReceiveMessage",
+                          "sqs:DeleteMessage",
+                          "sqs:GetQueueAttributes"
+                        ],
+                        "Resource": [
+                          {
+                            "Fn::GetAtt": [
+                              "SQSApprovedQueue",
+                              "Arn"
+                            ]
+                          },
+                          {
+                            "Fn::GetAtt": [
+                              "SQSPEQueue",
+                              "Arn"
+                            ]
+                          },
+                          {
+                            "Fn::GetAtt": [
+                              "SQSCLQueue",
+                              "Arn"
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                }
+              ],
+              "Path": "/",
+              "RoleName": {
+                "Fn::Join": [
+                  "-",
+                  [
+                    "appointment-service",
+                    "dev",
+                    {
+                      "Ref": "AWS::Region"
+                    },
+                    "lambdaRole"
+                  ]
+                ]
+              }
+            }
+          },
+          "AppointmentLambdaFunction": {
+            "Type": "AWS::Lambda::Function",
+            "Properties": {
+              "Code": {
+                "S3Bucket": "serverless-framework-deployments-us-east-1-fe035afd-2c4b",
+                "S3Key": "serverless/appointment-service/dev/1761046578773-2025-10-21T11:36:18.773Z/appointment-service.zip"
+              },
+              "Handler": "src/handlers/appointment.handler",
+              "Runtime": "nodejs18.x",
+              "FunctionName": "appointment-service-dev-appointment",
+              "MemorySize": 1024,
+              "Timeout": 6,
+              "Environment": {
+                "Variables": {
+                  "DYNAMO_TABLE": "AppointmentDynamoDB",
+                  "SNS_TOPIC_ARN": {
+                    "Ref": "AppointmentSNS"
+                  },
+                  "SQS_PE_URL": {
+                    "Ref": "SQSPEQueue"
+                  },
+                  "SQS_CL_URL": {
+                    "Ref": "SQSCLQueue"
+                  },
+                  "SQS_APPROVED_URL": {
+                    "Ref": "SQSApprovedQueue"
+                  },
+                  "EVENT_BUS_NAME": "AppointmentEventBridge",
+                  "RDS_HOST": "localhost",
+                  "RDS_USER": "root",
+                  "RDS_PASS": ".Softek.",
+                  "NODE_OPTIONS": "--enable-source-maps"
+                }
+              },
+              "Role": {
+                "Fn::GetAtt": [
+                  "AppointmentIamRoleLambdaExecution",
+                  "Arn"
+                ]
+              }
+            },
+            "DependsOn": [
+              "AppointmentIamRoleLambdaExecution",
+              "AppointmentLogGroup"
+            ]
+          },
+          "AppointmentPELambdaFunction": {
+            "Type": "AWS::Lambda::Function",
+            "Properties": {
+              "Code": {
+                "S3Bucket": "serverless-framework-deployments-us-east-1-fe035afd-2c4b",
+                "S3Key": "serverless/appointment-service/dev/1761046578773-2025-10-21T11:36:18.773Z/appointment-service.zip"
+              },
+              "Handler": "src/handlers/appointment_pe.handler",
+              "Runtime": "nodejs18.x",
+              "FunctionName": "appointment-service-dev-appointmentPE",
+              "MemorySize": 1024,
+              "Timeout": 6,
+              "Environment": {
+                "Variables": {
+                  "DYNAMO_TABLE": "AppointmentDynamoDB",
+                  "SNS_TOPIC_ARN": {
+                    "Ref": "AppointmentSNS"
+                  },
+                  "SQS_PE_URL": {
+                    "Ref": "SQSPEQueue"
+                  },
+                  "SQS_CL_URL": {
+                    "Ref": "SQSCLQueue"
+                  },
+                  "SQS_APPROVED_URL": {
+                    "Ref": "SQSApprovedQueue"
+                  },
+                  "EVENT_BUS_NAME": "AppointmentEventBridge",
+                  "RDS_HOST": "localhost",
+                  "RDS_USER": "root",
+                  "RDS_PASS": ".Softek.",
+                  "RDS_DB": "mysql-pe",
+                  "NODE_OPTIONS": "--enable-source-maps"
+                }
+              },
+              "Role": {
+                "Fn::GetAtt": [
+                  "AppointmentPEIamRoleLambdaExecution",
+                  "Arn"
+                ]
+              }
+            },
+            "DependsOn": [
+              "AppointmentPEIamRoleLambdaExecution",
+              "AppointmentPELogGroup"
+            ]
+          },
+          "AppointmentCLLambdaFunction": {
+            "Type": "AWS::Lambda::Function",
+            "Properties": {
+              "Code": {
+                "S3Bucket": "serverless-framework-deployments-us-east-1-fe035afd-2c4b",
+                "S3Key": "serverless/appointment-service/dev/1761046578773-2025-10-21T11:36:18.773Z/appointment-service.zip"
+              },
+              "Handler": "src/handlers/appointment_cl.handler",
+              "Runtime": "nodejs18.x",
+              "FunctionName": "appointment-service-dev-appointmentCL",
+              "MemorySize": 1024,
+              "Timeout": 6,
+              "Environment": {
+                "Variables": {
+                  "DYNAMO_TABLE": "AppointmentDynamoDB",
+                  "SNS_TOPIC_ARN": {
+                    "Ref": "AppointmentSNS"
+                  },
+                  "SQS_PE_URL": {
+                    "Ref": "SQSPEQueue"
+                  },
+                  "SQS_CL_URL": {
+                    "Ref": "SQSCLQueue"
+                  },
+                  "SQS_APPROVED_URL": {
+                    "Ref": "SQSApprovedQueue"
+                  },
+                  "EVENT_BUS_NAME": "AppointmentEventBridge",
+                  "RDS_HOST": "localhost",
+                  "RDS_USER": "root",
+                  "RDS_PASS": ".Softek.",
+                  "RDS_DB": "mysql-cl",
+                  "NODE_OPTIONS": "--enable-source-maps"
+                }
+              },
+              "Role": {
+                "Fn::GetAtt": [
+                  "AppointmentCLIamRoleLambdaExecution",
+                  "Arn"
+                ]
+              }
+            },
+            "DependsOn": [
+              "AppointmentCLIamRoleLambdaExecution",
+              "AppointmentCLLogGroup"
+            ]
+          },
+          "AppointmentLambdaVersionzap07N7sDNkSpXTWKFwSvoEXj5b84cB8geLq8daEtA": {
+            "Type": "AWS::Lambda::Version",
+            "DeletionPolicy": "Retain",
+            "Properties": {
+              "FunctionName": {
+                "Ref": "AppointmentLambdaFunction"
+              },
+              "CodeSha256": "zwWiCyBo31RB7Nm+YXncTCLdAQCbpR3PzVsqs79ltEw="
+            }
+          },
+          "AppointmentPELambdaVersionyPiLig0SUBGXCF7qcwdAuGFN4WSEB886mfoYjdvgWrQ": {
+            "Type": "AWS::Lambda::Version",
+            "DeletionPolicy": "Retain",
+            "Properties": {
+              "FunctionName": {
+                "Ref": "AppointmentPELambdaFunction"
+              },
+              "CodeSha256": "zwWiCyBo31RB7Nm+YXncTCLdAQCbpR3PzVsqs79ltEw="
+            }
+          },
+          "AppointmentCLLambdaVersionI7tr9UQwlX2rGMpV8wA9lxY2UM7W21pxIWKpdNLtJ5g": {
+            "Type": "AWS::Lambda::Version",
+            "DeletionPolicy": "Retain",
+            "Properties": {
+              "FunctionName": {
+                "Ref": "AppointmentCLLambdaFunction"
+              },
+              "CodeSha256": "zwWiCyBo31RB7Nm+YXncTCLdAQCbpR3PzVsqs79ltEw="
+            }
+          },
+          "AppointmentEventSourceMappingSQSSQSApprovedQueue": {
+            "Type": "AWS::Lambda::EventSourceMapping",
+            "DependsOn": "AppointmentIamRoleLambdaExecution",
+            "Properties": {
+              "BatchSize": 10,
+              "EventSourceArn": {
+                "Fn::GetAtt": [
+                  "SQSApprovedQueue",
+                  "Arn"
+                ]
+              },
+              "FunctionName": {
+                "Fn::GetAtt": [
+                  "AppointmentLambdaFunction",
+                  "Arn"
+                ]
+              },
+              "Enabled": true
+            }
+          },
+          "AppointmentPEEventSourceMappingSQSSQSPEQueue": {
+            "Type": "AWS::Lambda::EventSourceMapping",
+            "DependsOn": "AppointmentPEIamRoleLambdaExecution",
+            "Properties": {
+              "BatchSize": 10,
+              "EventSourceArn": {
+                "Fn::GetAtt": [
+                  "SQSPEQueue",
+                  "Arn"
+                ]
+              },
+              "FunctionName": {
+                "Fn::GetAtt": [
+                  "AppointmentPELambdaFunction",
+                  "Arn"
+                ]
+              },
+              "Enabled": true
+            }
+          },
+          "AppointmentCLEventSourceMappingSQSSQSCLQueue": {
+            "Type": "AWS::Lambda::EventSourceMapping",
+            "DependsOn": "AppointmentCLIamRoleLambdaExecution",
+            "Properties": {
+              "BatchSize": 10,
+              "EventSourceArn": {
+                "Fn::GetAtt": [
+                  "SQSCLQueue",
+                  "Arn"
+                ]
+              },
+              "FunctionName": {
+                "Fn::GetAtt": [
+                  "AppointmentCLLambdaFunction",
+                  "Arn"
+                ]
+              },
+              "Enabled": true
+            }
+          },
+          "HttpApi": {
+            "Type": "AWS::ApiGatewayV2::Api",
+            "Properties": {
+              "Name": "dev-appointment-service",
+              "ProtocolType": "HTTP"
+            }
+          },
+          "HttpApiStage": {
+            "Type": "AWS::ApiGatewayV2::Stage",
+            "Properties": {
+              "ApiId": {
+                "Ref": "HttpApi"
+              },
+              "StageName": "$default",
+              "AutoDeploy": true,
+              "DefaultRouteSettings": {
+                "DetailedMetricsEnabled": false
+              }
+            }
+          },
+          "AppointmentLambdaPermissionHttpApi": {
+            "Type": "AWS::Lambda::Permission",
+            "Properties": {
+              "FunctionName": {
+                "Fn::GetAtt": [
+                  "AppointmentLambdaFunction",
+                  "Arn"
+                ]
+              },
+              "Action": "lambda:InvokeFunction",
+              "Principal": "apigateway.amazonaws.com",
+              "SourceArn": {
+                "Fn::Join": [
+                  "",
+                  [
+                    "arn:",
+                    {
+                      "Ref": "AWS::Partition"
+                    },
+                    ":execute-api:",
+                    {
+                      "Ref": "AWS::Region"
+                    },
+                    ":",
+                    {
+                      "Ref": "AWS::AccountId"
+                    },
+                    ":",
+                    {
+                      "Ref": "HttpApi"
+                    },
+                    "/*"
+                  ]
+                ]
+              }
+            }
+          },
+          "HttpApiIntegrationAppointment": {
+            "Type": "AWS::ApiGatewayV2::Integration",
+            "Properties": {
+              "ApiId": {
+                "Ref": "HttpApi"
+              },
+              "IntegrationType": "AWS_PROXY",
+              "IntegrationUri": {
+                "Fn::GetAtt": [
+                  "AppointmentLambdaFunction",
+                  "Arn"
+                ]
+              },
+              "PayloadFormatVersion": "2.0",
+              "TimeoutInMillis": 30000
+            }
+          },
+          "HttpApiRoutePostAppointments": {
+            "Type": "AWS::ApiGatewayV2::Route",
+            "Properties": {
+              "ApiId": {
+                "Ref": "HttpApi"
+              },
+              "RouteKey": "POST /appointments",
+              "Target": {
+                "Fn::Join": [
+                  "/",
+                  [
+                    "integrations",
+                    {
+                      "Ref": "HttpApiIntegrationAppointment"
+                    }
+                  ]
+                ]
+              }
+            },
+            "DependsOn": "HttpApiIntegrationAppointment"
+          },
+          "HttpApiRouteGetAppointmentsInsuredidVar": {
+            "Type": "AWS::ApiGatewayV2::Route",
+            "Properties": {
+              "ApiId": {
+                "Ref": "HttpApi"
+              },
+              "RouteKey": "GET /appointments/{insuredId}",
+              "Target": {
+                "Fn::Join": [
+                  "/",
+                  [
+                    "integrations",
+                    {
+                      "Ref": "HttpApiIntegrationAppointment"
+                    }
+                  ]
+                ]
+              }
+            },
+            "DependsOn": "HttpApiIntegrationAppointment"
+          },
+          "AppointmentIamRoleLambdaExecution": {
+            "Type": "AWS::IAM::Role",
+            "Properties": {
+              "AssumeRolePolicyDocument": {
+                "Version": "2012-10-17",
+                "Statement": [
+                  {
+                    "Effect": "Allow",
+                    "Principal": {
+                      "Service": [
+                        "lambda.amazonaws.com"
+                      ]
+                    },
+                    "Action": [
+                      "sts:AssumeRole"
+                    ]
+                  }
+                ]
+              },
+              "Policies": [
+                {
+                  "PolicyName": {
+                    "Fn::Join": [
+                      "-",
+                      [
+                        "appointment-service",
+                        "dev",
+                        "lambda"
+                      ]
+                    ]
+                  },
+                  "PolicyDocument": {
+                    "Version": "2012-10-17",
+                    "Statement": [
+                      {
+                        "Effect": "Allow",
+                        "Action": [
+                          "logs:CreateLogStream",
+                          "logs:CreateLogGroup",
+                          "logs:PutLogEvents"
+                        ],
+                        "Resource": [
+                          {
+                            "Fn::Sub": "arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/lambda/appointment-service-dev-appointment:*:*"
+                          }
+                        ]
+                      },
+                      {
+                        "Effect": "Allow",
+                        "Action": [
+                          "sqs:ReceiveMessage",
+                          "sqs:DeleteMessage",
+                          "sqs:GetQueueAttributes"
+                        ],
+                        "Resource": [
+                          {
+                            "Fn::GetAtt": [
+                              "SQSApprovedQueue",
+                              "Arn"
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "Effect": "Allow",
+                        "Action": [
+                          "dynamodb:PutItem",
+                          "dynamodb:Query",
+                          "dynamodb:GetItem",
+                          "dynamodb:UpdateItem",
+                          "sns:Publish"
+                        ],
+                        "Resource": "*"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "Path": "/",
+              "RoleName": {
+                "Fn::Join": [
+                  "-",
+                  [
+                    "appointment-service",
+                    "dev",
+                    "appointment",
+                    {
+                      "Ref": "AWS::Region"
+                    },
+                    "lambdaRole"
+                  ]
+                ]
+              },
+              "ManagedPolicyArns": []
+            }
+          },
+          "AppointmentPEIamRoleLambdaExecution": {
+            "Type": "AWS::IAM::Role",
+            "Properties": {
+              "AssumeRolePolicyDocument": {
+                "Version": "2012-10-17",
+                "Statement": [
+                  {
+                    "Effect": "Allow",
+                    "Principal": {
+                      "Service": [
+                        "lambda.amazonaws.com"
+                      ]
+                    },
+                    "Action": [
+                      "sts:AssumeRole"
+                    ]
+                  }
+                ]
+              },
+              "Policies": [
+                {
+                  "PolicyName": {
+                    "Fn::Join": [
+                      "-",
+                      [
+                        "appointment-service",
+                        "dev",
+                        "lambda"
+                      ]
+                    ]
+                  },
+                  "PolicyDocument": {
+                    "Version": "2012-10-17",
+                    "Statement": [
+                      {
+                        "Effect": "Allow",
+                        "Action": [
+                          "logs:CreateLogStream",
+                          "logs:CreateLogGroup",
+                          "logs:PutLogEvents"
+                        ],
+                        "Resource": [
+                          {
+                            "Fn::Sub": "arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/lambda/appointment-service-dev-appointmentPE:*:*"
+                          }
+                        ]
+                      },
+                      {
+                        "Effect": "Allow",
+                        "Action": [
+                          "sqs:ReceiveMessage",
+                          "sqs:DeleteMessage",
+                          "sqs:GetQueueAttributes"
+                        ],
+                        "Resource": [
+                          {
+                            "Fn::GetAtt": [
+                              "SQSPEQueue",
+                              "Arn"
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "Effect": "Allow",
+                        "Action": [
+                          "events:PutEvents"
+                        ],
+                        "Resource": "*"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "Path": "/",
+              "RoleName": {
+                "Fn::Join": [
+                  "-",
+                  [
+                    "appointment-service",
+                    "dev",
+                    "appointmentPE",
+                    {
+                      "Ref": "AWS::Region"
+                    },
+                    "lambdaRole"
+                  ]
+                ]
+              },
+              "ManagedPolicyArns": []
+            }
+          },
+          "AppointmentCLIamRoleLambdaExecution": {
+            "Type": "AWS::IAM::Role",
+            "Properties": {
+              "AssumeRolePolicyDocument": {
+                "Version": "2012-10-17",
+                "Statement": [
+                  {
+                    "Effect": "Allow",
+                    "Principal": {
+                      "Service": [
+                        "lambda.amazonaws.com"
+                      ]
+                    },
+                    "Action": [
+                      "sts:AssumeRole"
+                    ]
+                  }
+                ]
+              },
+              "Policies": [
+                {
+                  "PolicyName": {
+                    "Fn::Join": [
+                      "-",
+                      [
+                        "appointment-service",
+                        "dev",
+                        "lambda"
+                      ]
+                    ]
+                  },
+                  "PolicyDocument": {
+                    "Version": "2012-10-17",
+                    "Statement": [
+                      {
+                        "Effect": "Allow",
+                        "Action": [
+                          "logs:CreateLogStream",
+                          "logs:CreateLogGroup",
+                          "logs:PutLogEvents"
+                        ],
+                        "Resource": [
+                          {
+                            "Fn::Sub": "arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/lambda/appointment-service-dev-appointmentCL:*:*"
+                          }
+                        ]
+                      },
+                      {
+                        "Effect": "Allow",
+                        "Action": [
+                          "sqs:ReceiveMessage",
+                          "sqs:DeleteMessage",
+                          "sqs:GetQueueAttributes"
+                        ],
+                        "Resource": [
+                          {
+                            "Fn::GetAtt": [
+                              "SQSCLQueue",
+                              "Arn"
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "Effect": "Allow",
+                        "Action": [
+                          "events:PutEvents"
+                        ],
+                        "Resource": "*"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "Path": "/",
+              "RoleName": {
+                "Fn::Join": [
+                  "-",
+                  [
+                    "appointment-service",
+                    "dev",
+                    "appointmentCL",
+                    {
+                      "Ref": "AWS::Region"
+                    },
+                    "lambdaRole"
+                  ]
+                ]
+              },
+              "ManagedPolicyArns": []
+            }
+          },
+          "AppointmentDynamoDB": {
+            "Type": "AWS::DynamoDB::Table",
+            "Properties": {
+              "TableName": "AppointmentDynamoDB",
+              "AttributeDefinitions": [
+                {
+                  "AttributeName": "appointmentId",
+                  "AttributeType": "S"
+                },
+                {
+                  "AttributeName": "countryISO",
+                  "AttributeType": "S"
+                },
+                {
+                  "AttributeName": "scheduleId",
+                  "AttributeType": "N"
+                },
+                {
+                  "AttributeName": "insuredId",
+                  "AttributeType": "S"
+                },
+                {
+                  "AttributeName": "requestStatus",
+                  "AttributeType": "S"
+                },
+                {
+                  "AttributeName": "status",
+                  "AttributeType": "N"
+                }
+              ],
+              "KeySchema": [
+                {
+                  "AttributeName": "appointmentId",
+                  "KeyType": "HASH"
+                },
+                {
+                  "AttributeName": "countryISO",
+                  "KeyType": "RANGE"
+                }
+              ],
+              "GlobalSecondaryIndexes": [
+                {
+                  "IndexName": "scheduleId-index",
+                  "KeySchema": [
+                    {
+                      "AttributeName": "scheduleId",
+                      "KeyType": "HASH"
+                    }
+                  ],
+                  "Projection": {
+                    "ProjectionType": "ALL"
+                  }
+                },
+                {
+                  "IndexName": "insuredId-index",
+                  "KeySchema": [
+                    {
+                      "AttributeName": "insuredId",
+                      "KeyType": "HASH"
+                    }
+                  ],
+                  "Projection": {
+                    "ProjectionType": "ALL"
+                  }
+                },
+                {
+                  "IndexName": "requestStatus-index",
+                  "KeySchema": [
+                    {
+                      "AttributeName": "requestStatus",
+                      "KeyType": "HASH"
+                    }
+                  ],
+                  "Projection": {
+                    "ProjectionType": "ALL"
+                  }
+                },
+                {
+                  "IndexName": "status-index",
+                  "KeySchema": [
+                    {
+                      "AttributeName": "status",
+                      "KeyType": "HASH"
+                    }
+                  ],
+                  "Projection": {
+                    "ProjectionType": "ALL"
+                  }
+                }
+              ],
+              "BillingMode": "PAY_PER_REQUEST"
+            }
+          },
+          "AppointmentSNS": {
+            "Type": "AWS::SNS::Topic",
+            "Properties": {
+              "TopicName": "AppointmentSNS",
+              "DisplayName": "Appointment Notifications"
+            }
+          },
+          "SQSPEQueue": {
+            "Type": "AWS::SQS::Queue",
+            "Properties": {
+              "QueueName": "SQSPEQueue"
+            }
+          },
+          "SQSCLQueue": {
+            "Type": "AWS::SQS::Queue",
+            "Properties": {
+              "QueueName": "SQSCLQueue"
+            }
+          },
+          "SQSApprovedQueue": {
+            "Type": "AWS::SQS::Queue",
+            "Properties": {
+              "QueueName": "SQSApprovedQueue"
+            }
+          },
+          "AppointmentEventBridge": {
+            "Type": "AWS::Events::EventBus",
+            "Properties": {
+              "Name": "AppointmentEventBridge"
+            }
+          },
+          "AppointmentApprovedRule": {
+            "Type": "AWS::Events::Rule",
+            "Properties": {
+              "EventBusName": {
+                "Ref": "AppointmentEventBridge"
+              },
+              "Name": "appointment-approved-rule",
+              "EventPattern": {
+                "source": [
+                  "appointment.pe",
+                  "appointment.cl"
+                ],
+                "detail-type": [
+                  "appointment.confirmed"
+                ]
+              },
+              "Targets": [
+                {
+                  "Arn": {
+                    "Fn::GetAtt": [
+                      "SQSApprovedQueue",
+                      "Arn"
+                    ]
+                  },
+                  "Id": "SendToApprovedSQS"
+                }
+              ]
+            }
+          },
+          "SQSApprovedQueuePolicy": {
+            "Type": "AWS::SQS::QueuePolicy",
+            "Properties": {
+              "Queues": [
+                {
+                  "Ref": "SQSApprovedQueue"
+                }
+              ],
+              "PolicyDocument": {
+                "Version": "2012-10-17",
+                "Statement": [
+                  {
+                    "Sid": "AllowEventBridgeSendMessage",
+                    "Effect": "Allow",
+                    "Principal": {
+                      "Service": "events.amazonaws.com"
+                    },
+                    "Action": "sqs:SendMessage",
+                    "Resource": {
+                      "Fn::GetAtt": [
+                        "SQSApprovedQueue",
+                        "Arn"
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          "SNSSubscriptionPE": {
+            "Type": "AWS::SNS::Subscription",
+            "Properties": {
+              "TopicArn": {
+                "Ref": "AppointmentSNS"
+              },
+              "Protocol": "sqs",
+              "Endpoint": {
+                "Fn::GetAtt": [
+                  "SQSPEQueue",
+                  "Arn"
+                ]
+              },
+              "FilterPolicy": {
+                "countryISO": [
+                  "PE"
+                ]
+              }
+            }
+          },
+          "SNSSubscriptionCL": {
+            "Type": "AWS::SNS::Subscription",
+            "Properties": {
+              "TopicArn": {
+                "Ref": "AppointmentSNS"
+              },
+              "Protocol": "sqs",
+              "Endpoint": {
+                "Fn::GetAtt": [
+                  "SQSCLQueue",
+                  "Arn"
+                ]
+              },
+              "FilterPolicy": {
+                "countryISO": [
+                  "CL"
+                ]
+              }
+            }
+          },
+          "SQSPolicyAllowSNS": {
+            "Type": "AWS::SQS::QueuePolicy",
+            "Properties": {
+              "Queues": [
+                {
+                  "Ref": "SQSPEQueue"
+                },
+                {
+                  "Ref": "SQSCLQueue"
+                }
+              ],
+              "PolicyDocument": {
+                "Version": "2012-10-17",
+                "Statement": [
+                  {
+                    "Sid": "AllowSNSSendMessage",
+                    "Effect": "Allow",
+                    "Principal": {
+                      "Service": "sns.amazonaws.com"
+                    },
+                    "Action": "sqs:SendMessage",
+                    "Resource": [
+                      {
+                        "Fn::GetAtt": [
+                          "SQSPEQueue",
+                          "Arn"
+                        ]
+                      },
+                      {
+                        "Fn::GetAtt": [
+                          "SQSCLQueue",
+                          "Arn"
+                        ]
+                      }
+                    ],
+                    "Condition": {
+                      "ArnEquals": {
+                        "aws:SourceArn": {
+                          "Ref": "AppointmentSNS"
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "Outputs": {
+          "ServerlessDeploymentBucketName": {
+            "Value": "serverless-framework-deployments-us-east-1-fe035afd-2c4b",
+            "Export": {
+              "Name": "sls-appointment-service-dev-ServerlessDeploymentBucketName"
+            }
+          },
+          "AppointmentLambdaFunctionQualifiedArn": {
+            "Description": "Current Lambda function version",
+            "Value": {
+              "Ref": "AppointmentLambdaVersionzap07N7sDNkSpXTWKFwSvoEXj5b84cB8geLq8daEtA"
+            },
+            "Export": {
+              "Name": "sls-appointment-service-dev-AppointmentLambdaFunctionQualifiedArn"
+            }
+          },
+          "AppointmentPELambdaFunctionQualifiedArn": {
+            "Description": "Current Lambda function version",
+            "Value": {
+              "Ref": "AppointmentPELambdaVersionyPiLig0SUBGXCF7qcwdAuGFN4WSEB886mfoYjdvgWrQ"
+            },
+            "Export": {
+              "Name": "sls-appointment-service-dev-AppointmentPELambdaFunctionQualifiedArn"
+            }
+          },
+          "AppointmentCLLambdaFunctionQualifiedArn": {
+            "Description": "Current Lambda function version",
+            "Value": {
+              "Ref": "AppointmentCLLambdaVersionI7tr9UQwlX2rGMpV8wA9lxY2UM7W21pxIWKpdNLtJ5g"
+            },
+            "Export": {
+              "Name": "sls-appointment-service-dev-AppointmentCLLambdaFunctionQualifiedArn"
+            }
+          },
+          "HttpApiId": {
+            "Description": "Id of the HTTP API",
+            "Value": {
+              "Ref": "HttpApi"
+            },
+            "Export": {
+              "Name": "sls-appointment-service-dev-HttpApiId"
+            }
+          },
+          "HttpApiUrl": {
+            "Description": "URL of the HTTP API",
+            "Value": {
+              "Fn::Join": [
+                "",
+                [
+                  "https://",
+                  {
+                    "Ref": "HttpApi"
+                  },
+                  ".execute-api.",
+                  {
+                    "Ref": "AWS::Region"
+                  },
+                  ".",
+                  {
+                    "Ref": "AWS::URLSuffix"
+                  }
+                ]
+              ]
+            },
+            "Export": {
+              "Name": "sls-appointment-service-dev-HttpApiUrl"
+            }
+          }
+        }
+      },
+      "vpc": {}
+    },
+    "dashboard": {
+      "isEnabledForService": false,
+      "requiredAuthentication": false,
+      "orgFeaturesInUse": null,
+      "orgObservabilityIntegrations": null,
+      "serviceAppId": null,
+      "serviceProvider": null,
+      "instanceParameters": null
+    },
+    "serviceRawFile": "service: appointment-service\r\n\r\nplugins:\r\n  - serverless-offline\r\n  - serverless-openapi-documentation\r\n\r\nprovider:\r\n  name: aws\r\n  runtime: nodejs18.x\r\n  region: us-east-1\r\n  environment:\r\n    DYNAMO_TABLE: AppointmentDynamoDB\r\n    SNS_TOPIC_ARN: !Ref AppointmentSNS\r\n    SQS_PE_URL: !Ref SQSPEQueue\r\n    SQS_CL_URL: !Ref SQSCLQueue\r\n    SQS_APPROVED_URL: !Ref SQSApprovedQueue\r\n    EVENT_BUS_NAME: AppointmentEventBridge\r\n    RDS_HOST: ${env:RDS_HOST}\r\n    RDS_USER: ${env:RDS_USER}\r\n    RDS_PASS: ${env:RDS_PASS}\r\n\r\nfunctions:\r\n  appointment:\r\n    handler: src/handlers/appointment.handler\r\n    events:\r\n      - httpApi:\r\n          path: /appointments\r\n          method: POST\r\n      - httpApi:\r\n          path: /appointments/{insuredId}\r\n          method: GET\r\n      - sqs:\r\n          arn:\r\n            Fn::GetAtt:\r\n              - SQSApprovedQueue\r\n              - Arn\r\n    iamRoleStatements:\r\n      - Effect: Allow\r\n        Action:\r\n          - dynamodb:PutItem\r\n          - dynamodb:Query\r\n          - dynamodb:GetItem\r\n          - dynamodb:UpdateItem\r\n          - sns:Publish\r\n        Resource: '*'\r\n\r\n  appointmentPE:\r\n    handler: src/handlers/appointment_pe.handler\r\n    events:\r\n      - sqs:\r\n          arn:\r\n            Fn::GetAtt:\r\n              - SQSPEQueue\r\n              - Arn\r\n    environment:\r\n      RDS_DB: mysql-pe\r\n    iamRoleStatements:\r\n      - Effect: Allow\r\n        Action:\r\n          - events:PutEvents\r\n        Resource: '*'\r\n\r\n  appointmentCL:\r\n    handler: src/handlers/appointment_cl.handler\r\n    events:\r\n      - sqs:\r\n          arn:\r\n            Fn::GetAtt:\r\n              - SQSCLQueue\r\n              - Arn\r\n    environment:\r\n      RDS_DB: mysql-cl\r\n    iamRoleStatements:\r\n      - Effect: Allow\r\n        Action:\r\n          - events:PutEvents\r\n        Resource: '*'\r\n\r\nresources:\r\n  Resources:\r\n    # DynamoDB\r\n    AppointmentDynamoDB:\r\n      Type: AWS::DynamoDB::Table\r\n      Properties:\r\n        TableName: AppointmentDynamoDB\r\n        AttributeDefinitions:\r\n          - AttributeName: appointmentId\r\n            AttributeType: S\r\n          - AttributeName: countryISO\r\n            AttributeType: S\r\n          - AttributeName: scheduleId\r\n            AttributeType: N\r\n          - AttributeName: insuredId\r\n            AttributeType: S\r\n          - AttributeName: requestStatus\r\n            AttributeType: S\r\n          - AttributeName: status\r\n            AttributeType: N\r\n        KeySchema:\r\n          - AttributeName: appointmentId\r\n            KeyType: HASH\r\n          - AttributeName: countryISO\r\n            KeyType: RANGE\r\n        GlobalSecondaryIndexes:\r\n          - IndexName: scheduleId-index\r\n            KeySchema:\r\n              - AttributeName: scheduleId\r\n                KeyType: HASH\r\n            Projection:\r\n              ProjectionType: ALL\r\n          - IndexName: insuredId-index\r\n            KeySchema:\r\n              - AttributeName: insuredId\r\n                KeyType: HASH\r\n            Projection:\r\n              ProjectionType: ALL\r\n          - IndexName: requestStatus-index\r\n            KeySchema:\r\n              - AttributeName: requestStatus\r\n                KeyType: HASH\r\n            Projection:\r\n              ProjectionType: ALL\r\n          - IndexName: status-index\r\n            KeySchema:\r\n              - AttributeName: status\r\n                KeyType: HASH\r\n            Projection:\r\n              ProjectionType: ALL\r\n        BillingMode: PAY_PER_REQUEST\r\n\r\n    # SNS\r\n    AppointmentSNS:\r\n      Type: AWS::SNS::Topic\r\n      Properties:\r\n        TopicName: AppointmentSNS\r\n        DisplayName: \"Appointment Notifications\"\r\n\r\n    # SQS\r\n    SQSPEQueue:\r\n      Type: AWS::SQS::Queue\r\n      Properties:\r\n        QueueName: SQSPEQueue\r\n\r\n    SQSCLQueue:\r\n      Type: AWS::SQS::Queue\r\n      Properties:\r\n        QueueName: SQSCLQueue\r\n\r\n    SQSApprovedQueue:\r\n      Type: AWS::SQS::Queue\r\n      Properties:\r\n        QueueName: SQSApprovedQueue\r\n\r\n    # EventBridge\r\n    AppointmentEventBridge:\r\n      Type: AWS::Events::EventBus\r\n      Properties:\r\n        Name: AppointmentEventBridge\r\n\r\n    AppointmentApprovedRule:\r\n      Type: AWS::Events::Rule\r\n      Properties:\r\n        EventBusName: !Ref AppointmentEventBridge\r\n        Name: appointment-approved-rule\r\n        EventPattern:\r\n          source:\r\n            - \"appointment.pe\"\r\n            - \"appointment.cl\"\r\n          detail-type:\r\n            - \"appointment.confirmed\"\r\n        Targets:\r\n          - Arn: !GetAtt SQSApprovedQueue.Arn\r\n            Id: \"SendToApprovedSQS\"\r\n\r\n    # EventBridge → SQS permissions\r\n    SQSApprovedQueuePolicy:\r\n      Type: AWS::SQS::QueuePolicy\r\n      Properties:\r\n        Queues:\r\n          - !Ref SQSApprovedQueue\r\n        PolicyDocument:\r\n          Version: \"2012-10-17\"\r\n          Statement:\r\n            - Sid: AllowEventBridgeSendMessage\r\n              Effect: Allow\r\n              Principal:\r\n                Service: events.amazonaws.com\r\n              Action: \"sqs:SendMessage\"\r\n              Resource: !GetAtt SQSApprovedQueue.Arn\r\n\r\n    # SNS Subscriptions with filters\r\n    SNSSubscriptionPE:\r\n      Type: AWS::SNS::Subscription\r\n      Properties:\r\n        TopicArn: !Ref AppointmentSNS\r\n        Protocol: sqs\r\n        Endpoint: !GetAtt SQSPEQueue.Arn\r\n        FilterPolicy:\r\n          countryISO:\r\n            - \"PE\"\r\n\r\n    SNSSubscriptionCL:\r\n      Type: AWS::SNS::Subscription\r\n      Properties:\r\n        TopicArn: !Ref AppointmentSNS\r\n        Protocol: sqs\r\n        Endpoint: !GetAtt SQSCLQueue.Arn\r\n        FilterPolicy:\r\n          countryISO:\r\n            - \"CL\"\r\n\r\n    # SNS → SQS permissions\r\n    SQSPolicyAllowSNS:\r\n      Type: AWS::SQS::QueuePolicy\r\n      Properties:\r\n        Queues:\r\n          - !Ref SQSPEQueue\r\n          - !Ref SQSCLQueue\r\n        PolicyDocument:\r\n          Version: \"2012-10-17\"\r\n          Statement:\r\n            - Sid: AllowSNSSendMessage\r\n              Effect: Allow\r\n              Principal:\r\n                Service: sns.amazonaws.com\r\n              Action: \"sqs:SendMessage\"\r\n              Resource:\r\n                - !GetAtt SQSPEQueue.Arn\r\n                - !GetAtt SQSCLQueue.Arn\r\n              Condition:\r\n                ArnEquals:\r\n                  aws:SourceArn: !Ref AppointmentSNS\r\n",
+    "command": [
+      "deploy"
+    ],
+    "options": {},
+    "orgId": "26c4a94d-e85e-454c-b433-92a86ece746e",
+    "orgName": "softek",
+    "userId": "BqkJKvH4m0R3tTNPSd",
+    "userName": "softek",
+    "serviceProviderAwsAccountId": "767398059299",
+    "serviceProviderAwsCfStackName": "appointment-service-dev",
+    "serviceProviderAwsCfStackId": "arn:aws:cloudformation:us-east-1:767398059299:stack/appointment-service-dev/4ea6f5a0-ae65-11f0-95c2-0e2ac4480333",
+    "serviceProviderAwsCfStackCreated": "2025-10-21T10:04:18.465Z",
+    "serviceProviderAwsCfStackUpdated": "2025-10-21T11:30:02.265Z",
+    "serviceProviderAwsCfStackStatus": "UPDATE_COMPLETE",
+    "serviceProviderAwsCfStackOutputs": [
+      {
+        "OutputKey": "AppointmentLambdaFunctionQualifiedArn",
+        "OutputValue": "arn:aws:lambda:us-east-1:767398059299:function:appointment-service-dev-appointment:3",
+        "Description": "Current Lambda function version",
+        "ExportName": "sls-appointment-service-dev-AppointmentLambdaFunctionQualifiedArn"
+      },
+      {
+        "OutputKey": "AppointmentCLLambdaFunctionQualifiedArn",
+        "OutputValue": "arn:aws:lambda:us-east-1:767398059299:function:appointment-service-dev-appointmentCL:3",
+        "Description": "Current Lambda function version",
+        "ExportName": "sls-appointment-service-dev-AppointmentCLLambdaFunctionQualifiedArn"
+      },
+      {
+        "OutputKey": "AppointmentPELambdaFunctionQualifiedArn",
+        "OutputValue": "arn:aws:lambda:us-east-1:767398059299:function:appointment-service-dev-appointmentPE:3",
+        "Description": "Current Lambda function version",
+        "ExportName": "sls-appointment-service-dev-AppointmentPELambdaFunctionQualifiedArn"
+      },
+      {
+        "OutputKey": "HttpApiId",
+        "OutputValue": "ljywlovv4j",
+        "Description": "Id of the HTTP API",
+        "ExportName": "sls-appointment-service-dev-HttpApiId"
+      },
+      {
+        "OutputKey": "ServerlessDeploymentBucketName",
+        "OutputValue": "serverless-framework-deployments-us-east-1-fe035afd-2c4b",
+        "ExportName": "sls-appointment-service-dev-ServerlessDeploymentBucketName"
+      },
+      {
+        "OutputKey": "HttpApiUrl",
+        "OutputValue": "https://ljywlovv4j.execute-api.us-east-1.amazonaws.com",
+        "Description": "URL of the HTTP API",
+        "ExportName": "sls-appointment-service-dev-HttpApiUrl"
+      }
+    ],
+    "compiledCloudFormationTemplate": {
+      "AWSTemplateFormatVersion": "2010-09-09",
+      "Description": "The AWS CloudFormation template for this Serverless application",
+      "Resources": {
+        "AppointmentLogGroup": {
+          "Type": "AWS::Logs::LogGroup",
+          "Properties": {
+            "LogGroupName": "/aws/lambda/appointment-service-dev-appointment"
+          }
+        },
+        "AppointmentPELogGroup": {
+          "Type": "AWS::Logs::LogGroup",
+          "Properties": {
+            "LogGroupName": "/aws/lambda/appointment-service-dev-appointmentPE"
+          }
+        },
+        "AppointmentCLLogGroup": {
+          "Type": "AWS::Logs::LogGroup",
+          "Properties": {
+            "LogGroupName": "/aws/lambda/appointment-service-dev-appointmentCL"
+          }
+        },
+        "IamRoleLambdaExecution": {
+          "Type": "AWS::IAM::Role",
+          "Properties": {
+            "AssumeRolePolicyDocument": {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Principal": {
+                    "Service": [
+                      "lambda.amazonaws.com"
+                    ]
+                  },
+                  "Action": [
+                    "sts:AssumeRole"
+                  ]
+                }
+              ]
+            },
+            "Policies": [
+              {
+                "PolicyName": {
+                  "Fn::Join": [
+                    "-",
+                    [
+                      "appointment-service",
+                      "dev",
+                      "lambda"
+                    ]
+                  ]
+                },
+                "PolicyDocument": {
+                  "Version": "2012-10-17",
+                  "Statement": [
+                    {
+                      "Effect": "Allow",
+                      "Action": [
+                        "logs:CreateLogStream",
+                        "logs:CreateLogGroup",
+                        "logs:TagResource"
+                      ],
+                      "Resource": [
+                        {
+                          "Fn::Sub": "arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/lambda/appointment-service-dev*:*"
+                        }
+                      ]
+                    },
+                    {
+                      "Effect": "Allow",
+                      "Action": [
+                        "logs:PutLogEvents"
+                      ],
+                      "Resource": [
+                        {
+                          "Fn::Sub": "arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/lambda/appointment-service-dev*:*:*"
+                        }
+                      ]
+                    },
+                    {
+                      "Effect": "Allow",
+                      "Action": [
+                        "sqs:ReceiveMessage",
+                        "sqs:DeleteMessage",
+                        "sqs:GetQueueAttributes"
+                      ],
+                      "Resource": [
+                        {
+                          "Fn::GetAtt": [
+                            "SQSApprovedQueue",
+                            "Arn"
+                          ]
+                        },
+                        {
+                          "Fn::GetAtt": [
+                            "SQSPEQueue",
+                            "Arn"
+                          ]
+                        },
+                        {
+                          "Fn::GetAtt": [
+                            "SQSCLQueue",
+                            "Arn"
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            ],
+            "Path": "/",
+            "RoleName": {
+              "Fn::Join": [
+                "-",
+                [
+                  "appointment-service",
+                  "dev",
+                  {
+                    "Ref": "AWS::Region"
+                  },
+                  "lambdaRole"
+                ]
+              ]
+            }
+          }
+        },
+        "AppointmentLambdaFunction": {
+          "Type": "AWS::Lambda::Function",
+          "Properties": {
+            "Code": {
+              "S3Bucket": "serverless-framework-deployments-us-east-1-fe035afd-2c4b",
+              "S3Key": "serverless/appointment-service/dev/1761046578773-2025-10-21T11:36:18.773Z/appointment-service.zip"
+            },
+            "Handler": "src/handlers/appointment.handler",
+            "Runtime": "nodejs18.x",
+            "FunctionName": "appointment-service-dev-appointment",
+            "MemorySize": 1024,
+            "Timeout": 6,
+            "Environment": {
+              "Variables": {
+                "DYNAMO_TABLE": "AppointmentDynamoDB",
+                "SNS_TOPIC_ARN": {
+                  "Ref": "AppointmentSNS"
+                },
+                "SQS_PE_URL": {
+                  "Ref": "SQSPEQueue"
+                },
+                "SQS_CL_URL": {
+                  "Ref": "SQSCLQueue"
+                },
+                "SQS_APPROVED_URL": {
+                  "Ref": "SQSApprovedQueue"
+                },
+                "EVENT_BUS_NAME": "AppointmentEventBridge",
+                "RDS_HOST": "localhost",
+                "RDS_USER": "root",
+                "RDS_PASS": ".Softek.",
+                "NODE_OPTIONS": "--enable-source-maps"
+              }
+            },
+            "Role": {
+              "Fn::GetAtt": [
+                "AppointmentIamRoleLambdaExecution",
+                "Arn"
+              ]
+            }
+          },
+          "DependsOn": [
+            "AppointmentIamRoleLambdaExecution",
+            "AppointmentLogGroup"
+          ]
+        },
+        "AppointmentPELambdaFunction": {
+          "Type": "AWS::Lambda::Function",
+          "Properties": {
+            "Code": {
+              "S3Bucket": "serverless-framework-deployments-us-east-1-fe035afd-2c4b",
+              "S3Key": "serverless/appointment-service/dev/1761046578773-2025-10-21T11:36:18.773Z/appointment-service.zip"
+            },
+            "Handler": "src/handlers/appointment_pe.handler",
+            "Runtime": "nodejs18.x",
+            "FunctionName": "appointment-service-dev-appointmentPE",
+            "MemorySize": 1024,
+            "Timeout": 6,
+            "Environment": {
+              "Variables": {
+                "DYNAMO_TABLE": "AppointmentDynamoDB",
+                "SNS_TOPIC_ARN": {
+                  "Ref": "AppointmentSNS"
+                },
+                "SQS_PE_URL": {
+                  "Ref": "SQSPEQueue"
+                },
+                "SQS_CL_URL": {
+                  "Ref": "SQSCLQueue"
+                },
+                "SQS_APPROVED_URL": {
+                  "Ref": "SQSApprovedQueue"
+                },
+                "EVENT_BUS_NAME": "AppointmentEventBridge",
+                "RDS_HOST": "localhost",
+                "RDS_USER": "root",
+                "RDS_PASS": ".Softek.",
+                "RDS_DB": "mysql-pe",
+                "NODE_OPTIONS": "--enable-source-maps"
+              }
+            },
+            "Role": {
+              "Fn::GetAtt": [
+                "AppointmentPEIamRoleLambdaExecution",
+                "Arn"
+              ]
+            }
+          },
+          "DependsOn": [
+            "AppointmentPEIamRoleLambdaExecution",
+            "AppointmentPELogGroup"
+          ]
+        },
+        "AppointmentCLLambdaFunction": {
+          "Type": "AWS::Lambda::Function",
+          "Properties": {
+            "Code": {
+              "S3Bucket": "serverless-framework-deployments-us-east-1-fe035afd-2c4b",
+              "S3Key": "serverless/appointment-service/dev/1761046578773-2025-10-21T11:36:18.773Z/appointment-service.zip"
+            },
+            "Handler": "src/handlers/appointment_cl.handler",
+            "Runtime": "nodejs18.x",
+            "FunctionName": "appointment-service-dev-appointmentCL",
+            "MemorySize": 1024,
+            "Timeout": 6,
+            "Environment": {
+              "Variables": {
+                "DYNAMO_TABLE": "AppointmentDynamoDB",
+                "SNS_TOPIC_ARN": {
+                  "Ref": "AppointmentSNS"
+                },
+                "SQS_PE_URL": {
+                  "Ref": "SQSPEQueue"
+                },
+                "SQS_CL_URL": {
+                  "Ref": "SQSCLQueue"
+                },
+                "SQS_APPROVED_URL": {
+                  "Ref": "SQSApprovedQueue"
+                },
+                "EVENT_BUS_NAME": "AppointmentEventBridge",
+                "RDS_HOST": "localhost",
+                "RDS_USER": "root",
+                "RDS_PASS": ".Softek.",
+                "RDS_DB": "mysql-cl",
+                "NODE_OPTIONS": "--enable-source-maps"
+              }
+            },
+            "Role": {
+              "Fn::GetAtt": [
+                "AppointmentCLIamRoleLambdaExecution",
+                "Arn"
+              ]
+            }
+          },
+          "DependsOn": [
+            "AppointmentCLIamRoleLambdaExecution",
+            "AppointmentCLLogGroup"
+          ]
+        },
+        "AppointmentLambdaVersionzap07N7sDNkSpXTWKFwSvoEXj5b84cB8geLq8daEtA": {
+          "Type": "AWS::Lambda::Version",
+          "DeletionPolicy": "Retain",
+          "Properties": {
+            "FunctionName": {
+              "Ref": "AppointmentLambdaFunction"
+            },
+            "CodeSha256": "zwWiCyBo31RB7Nm+YXncTCLdAQCbpR3PzVsqs79ltEw="
+          }
+        },
+        "AppointmentPELambdaVersionyPiLig0SUBGXCF7qcwdAuGFN4WSEB886mfoYjdvgWrQ": {
+          "Type": "AWS::Lambda::Version",
+          "DeletionPolicy": "Retain",
+          "Properties": {
+            "FunctionName": {
+              "Ref": "AppointmentPELambdaFunction"
+            },
+            "CodeSha256": "zwWiCyBo31RB7Nm+YXncTCLdAQCbpR3PzVsqs79ltEw="
+          }
+        },
+        "AppointmentCLLambdaVersionI7tr9UQwlX2rGMpV8wA9lxY2UM7W21pxIWKpdNLtJ5g": {
+          "Type": "AWS::Lambda::Version",
+          "DeletionPolicy": "Retain",
+          "Properties": {
+            "FunctionName": {
+              "Ref": "AppointmentCLLambdaFunction"
+            },
+            "CodeSha256": "zwWiCyBo31RB7Nm+YXncTCLdAQCbpR3PzVsqs79ltEw="
+          }
+        },
+        "AppointmentEventSourceMappingSQSSQSApprovedQueue": {
+          "Type": "AWS::Lambda::EventSourceMapping",
+          "DependsOn": "AppointmentIamRoleLambdaExecution",
+          "Properties": {
+            "BatchSize": 10,
+            "EventSourceArn": {
+              "Fn::GetAtt": [
+                "SQSApprovedQueue",
+                "Arn"
+              ]
+            },
+            "FunctionName": {
+              "Fn::GetAtt": [
+                "AppointmentLambdaFunction",
+                "Arn"
+              ]
+            },
+            "Enabled": true
+          }
+        },
+        "AppointmentPEEventSourceMappingSQSSQSPEQueue": {
+          "Type": "AWS::Lambda::EventSourceMapping",
+          "DependsOn": "AppointmentPEIamRoleLambdaExecution",
+          "Properties": {
+            "BatchSize": 10,
+            "EventSourceArn": {
+              "Fn::GetAtt": [
+                "SQSPEQueue",
+                "Arn"
+              ]
+            },
+            "FunctionName": {
+              "Fn::GetAtt": [
+                "AppointmentPELambdaFunction",
+                "Arn"
+              ]
+            },
+            "Enabled": true
+          }
+        },
+        "AppointmentCLEventSourceMappingSQSSQSCLQueue": {
+          "Type": "AWS::Lambda::EventSourceMapping",
+          "DependsOn": "AppointmentCLIamRoleLambdaExecution",
+          "Properties": {
+            "BatchSize": 10,
+            "EventSourceArn": {
+              "Fn::GetAtt": [
+                "SQSCLQueue",
+                "Arn"
+              ]
+            },
+            "FunctionName": {
+              "Fn::GetAtt": [
+                "AppointmentCLLambdaFunction",
+                "Arn"
+              ]
+            },
+            "Enabled": true
+          }
+        },
+        "HttpApi": {
+          "Type": "AWS::ApiGatewayV2::Api",
+          "Properties": {
+            "Name": "dev-appointment-service",
+            "ProtocolType": "HTTP"
+          }
+        },
+        "HttpApiStage": {
+          "Type": "AWS::ApiGatewayV2::Stage",
+          "Properties": {
+            "ApiId": {
+              "Ref": "HttpApi"
+            },
+            "StageName": "$default",
+            "AutoDeploy": true,
+            "DefaultRouteSettings": {
+              "DetailedMetricsEnabled": false
+            }
+          }
+        },
+        "AppointmentLambdaPermissionHttpApi": {
+          "Type": "AWS::Lambda::Permission",
+          "Properties": {
+            "FunctionName": {
+              "Fn::GetAtt": [
+                "AppointmentLambdaFunction",
+                "Arn"
+              ]
+            },
+            "Action": "lambda:InvokeFunction",
+            "Principal": "apigateway.amazonaws.com",
+            "SourceArn": {
+              "Fn::Join": [
+                "",
+                [
+                  "arn:",
+                  {
+                    "Ref": "AWS::Partition"
+                  },
+                  ":execute-api:",
+                  {
+                    "Ref": "AWS::Region"
+                  },
+                  ":",
+                  {
+                    "Ref": "AWS::AccountId"
+                  },
+                  ":",
+                  {
+                    "Ref": "HttpApi"
+                  },
+                  "/*"
+                ]
+              ]
+            }
+          }
+        },
+        "HttpApiIntegrationAppointment": {
+          "Type": "AWS::ApiGatewayV2::Integration",
+          "Properties": {
+            "ApiId": {
+              "Ref": "HttpApi"
+            },
+            "IntegrationType": "AWS_PROXY",
+            "IntegrationUri": {
+              "Fn::GetAtt": [
+                "AppointmentLambdaFunction",
+                "Arn"
+              ]
+            },
+            "PayloadFormatVersion": "2.0",
+            "TimeoutInMillis": 30000
+          }
+        },
+        "HttpApiRoutePostAppointments": {
+          "Type": "AWS::ApiGatewayV2::Route",
+          "Properties": {
+            "ApiId": {
+              "Ref": "HttpApi"
+            },
+            "RouteKey": "POST /appointments",
+            "Target": {
+              "Fn::Join": [
+                "/",
+                [
+                  "integrations",
+                  {
+                    "Ref": "HttpApiIntegrationAppointment"
+                  }
+                ]
+              ]
+            }
+          },
+          "DependsOn": "HttpApiIntegrationAppointment"
+        },
+        "HttpApiRouteGetAppointmentsInsuredidVar": {
+          "Type": "AWS::ApiGatewayV2::Route",
+          "Properties": {
+            "ApiId": {
+              "Ref": "HttpApi"
+            },
+            "RouteKey": "GET /appointments/{insuredId}",
+            "Target": {
+              "Fn::Join": [
+                "/",
+                [
+                  "integrations",
+                  {
+                    "Ref": "HttpApiIntegrationAppointment"
+                  }
+                ]
+              ]
+            }
+          },
+          "DependsOn": "HttpApiIntegrationAppointment"
+        },
+        "AppointmentIamRoleLambdaExecution": {
+          "Type": "AWS::IAM::Role",
+          "Properties": {
+            "AssumeRolePolicyDocument": {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Principal": {
+                    "Service": [
+                      "lambda.amazonaws.com"
+                    ]
+                  },
+                  "Action": [
+                    "sts:AssumeRole"
+                  ]
+                }
+              ]
+            },
+            "Policies": [
+              {
+                "PolicyName": {
+                  "Fn::Join": [
+                    "-",
+                    [
+                      "appointment-service",
+                      "dev",
+                      "lambda"
+                    ]
+                  ]
+                },
+                "PolicyDocument": {
+                  "Version": "2012-10-17",
+                  "Statement": [
+                    {
+                      "Effect": "Allow",
+                      "Action": [
+                        "logs:CreateLogStream",
+                        "logs:CreateLogGroup",
+                        "logs:PutLogEvents"
+                      ],
+                      "Resource": [
+                        {
+                          "Fn::Sub": "arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/lambda/appointment-service-dev-appointment:*:*"
+                        }
+                      ]
+                    },
+                    {
+                      "Effect": "Allow",
+                      "Action": [
+                        "sqs:ReceiveMessage",
+                        "sqs:DeleteMessage",
+                        "sqs:GetQueueAttributes"
+                      ],
+                      "Resource": [
+                        {
+                          "Fn::GetAtt": [
+                            "SQSApprovedQueue",
+                            "Arn"
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "Effect": "Allow",
+                      "Action": [
+                        "dynamodb:PutItem",
+                        "dynamodb:Query",
+                        "dynamodb:GetItem",
+                        "dynamodb:UpdateItem",
+                        "sns:Publish"
+                      ],
+                      "Resource": "*"
+                    }
+                  ]
+                }
+              }
+            ],
+            "Path": "/",
+            "RoleName": {
+              "Fn::Join": [
+                "-",
+                [
+                  "appointment-service",
+                  "dev",
+                  "appointment",
+                  {
+                    "Ref": "AWS::Region"
+                  },
+                  "lambdaRole"
+                ]
+              ]
+            },
+            "ManagedPolicyArns": []
+          }
+        },
+        "AppointmentPEIamRoleLambdaExecution": {
+          "Type": "AWS::IAM::Role",
+          "Properties": {
+            "AssumeRolePolicyDocument": {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Principal": {
+                    "Service": [
+                      "lambda.amazonaws.com"
+                    ]
+                  },
+                  "Action": [
+                    "sts:AssumeRole"
+                  ]
+                }
+              ]
+            },
+            "Policies": [
+              {
+                "PolicyName": {
+                  "Fn::Join": [
+                    "-",
+                    [
+                      "appointment-service",
+                      "dev",
+                      "lambda"
+                    ]
+                  ]
+                },
+                "PolicyDocument": {
+                  "Version": "2012-10-17",
+                  "Statement": [
+                    {
+                      "Effect": "Allow",
+                      "Action": [
+                        "logs:CreateLogStream",
+                        "logs:CreateLogGroup",
+                        "logs:PutLogEvents"
+                      ],
+                      "Resource": [
+                        {
+                          "Fn::Sub": "arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/lambda/appointment-service-dev-appointmentPE:*:*"
+                        }
+                      ]
+                    },
+                    {
+                      "Effect": "Allow",
+                      "Action": [
+                        "sqs:ReceiveMessage",
+                        "sqs:DeleteMessage",
+                        "sqs:GetQueueAttributes"
+                      ],
+                      "Resource": [
+                        {
+                          "Fn::GetAtt": [
+                            "SQSPEQueue",
+                            "Arn"
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "Effect": "Allow",
+                      "Action": [
+                        "events:PutEvents"
+                      ],
+                      "Resource": "*"
+                    }
+                  ]
+                }
+              }
+            ],
+            "Path": "/",
+            "RoleName": {
+              "Fn::Join": [
+                "-",
+                [
+                  "appointment-service",
+                  "dev",
+                  "appointmentPE",
+                  {
+                    "Ref": "AWS::Region"
+                  },
+                  "lambdaRole"
+                ]
+              ]
+            },
+            "ManagedPolicyArns": []
+          }
+        },
+        "AppointmentCLIamRoleLambdaExecution": {
+          "Type": "AWS::IAM::Role",
+          "Properties": {
+            "AssumeRolePolicyDocument": {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Principal": {
+                    "Service": [
+                      "lambda.amazonaws.com"
+                    ]
+                  },
+                  "Action": [
+                    "sts:AssumeRole"
+                  ]
+                }
+              ]
+            },
+            "Policies": [
+              {
+                "PolicyName": {
+                  "Fn::Join": [
+                    "-",
+                    [
+                      "appointment-service",
+                      "dev",
+                      "lambda"
+                    ]
+                  ]
+                },
+                "PolicyDocument": {
+                  "Version": "2012-10-17",
+                  "Statement": [
+                    {
+                      "Effect": "Allow",
+                      "Action": [
+                        "logs:CreateLogStream",
+                        "logs:CreateLogGroup",
+                        "logs:PutLogEvents"
+                      ],
+                      "Resource": [
+                        {
+                          "Fn::Sub": "arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/lambda/appointment-service-dev-appointmentCL:*:*"
+                        }
+                      ]
+                    },
+                    {
+                      "Effect": "Allow",
+                      "Action": [
+                        "sqs:ReceiveMessage",
+                        "sqs:DeleteMessage",
+                        "sqs:GetQueueAttributes"
+                      ],
+                      "Resource": [
+                        {
+                          "Fn::GetAtt": [
+                            "SQSCLQueue",
+                            "Arn"
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "Effect": "Allow",
+                      "Action": [
+                        "events:PutEvents"
+                      ],
+                      "Resource": "*"
+                    }
+                  ]
+                }
+              }
+            ],
+            "Path": "/",
+            "RoleName": {
+              "Fn::Join": [
+                "-",
+                [
+                  "appointment-service",
+                  "dev",
+                  "appointmentCL",
+                  {
+                    "Ref": "AWS::Region"
+                  },
+                  "lambdaRole"
+                ]
+              ]
+            },
+            "ManagedPolicyArns": []
+          }
+        },
+        "AppointmentDynamoDB": {
+          "Type": "AWS::DynamoDB::Table",
+          "Properties": {
+            "TableName": "AppointmentDynamoDB",
+            "AttributeDefinitions": [
+              {
+                "AttributeName": "appointmentId",
+                "AttributeType": "S"
+              },
+              {
+                "AttributeName": "countryISO",
+                "AttributeType": "S"
+              },
+              {
+                "AttributeName": "scheduleId",
+                "AttributeType": "N"
+              },
+              {
+                "AttributeName": "insuredId",
+                "AttributeType": "S"
+              },
+              {
+                "AttributeName": "requestStatus",
+                "AttributeType": "S"
+              },
+              {
+                "AttributeName": "status",
+                "AttributeType": "N"
+              }
+            ],
+            "KeySchema": [
+              {
+                "AttributeName": "appointmentId",
+                "KeyType": "HASH"
+              },
+              {
+                "AttributeName": "countryISO",
+                "KeyType": "RANGE"
+              }
+            ],
+            "GlobalSecondaryIndexes": [
+              {
+                "IndexName": "scheduleId-index",
+                "KeySchema": [
+                  {
+                    "AttributeName": "scheduleId",
+                    "KeyType": "HASH"
+                  }
+                ],
+                "Projection": {
+                  "ProjectionType": "ALL"
+                }
+              },
+              {
+                "IndexName": "insuredId-index",
+                "KeySchema": [
+                  {
+                    "AttributeName": "insuredId",
+                    "KeyType": "HASH"
+                  }
+                ],
+                "Projection": {
+                  "ProjectionType": "ALL"
+                }
+              },
+              {
+                "IndexName": "requestStatus-index",
+                "KeySchema": [
+                  {
+                    "AttributeName": "requestStatus",
+                    "KeyType": "HASH"
+                  }
+                ],
+                "Projection": {
+                  "ProjectionType": "ALL"
+                }
+              },
+              {
+                "IndexName": "status-index",
+                "KeySchema": [
+                  {
+                    "AttributeName": "status",
+                    "KeyType": "HASH"
+                  }
+                ],
+                "Projection": {
+                  "ProjectionType": "ALL"
+                }
+              }
+            ],
+            "BillingMode": "PAY_PER_REQUEST"
+          }
+        },
+        "AppointmentSNS": {
+          "Type": "AWS::SNS::Topic",
+          "Properties": {
+            "TopicName": "AppointmentSNS",
+            "DisplayName": "Appointment Notifications"
+          }
+        },
+        "SQSPEQueue": {
+          "Type": "AWS::SQS::Queue",
+          "Properties": {
+            "QueueName": "SQSPEQueue"
+          }
+        },
+        "SQSCLQueue": {
+          "Type": "AWS::SQS::Queue",
+          "Properties": {
+            "QueueName": "SQSCLQueue"
+          }
+        },
+        "SQSApprovedQueue": {
+          "Type": "AWS::SQS::Queue",
+          "Properties": {
+            "QueueName": "SQSApprovedQueue"
+          }
+        },
+        "AppointmentEventBridge": {
+          "Type": "AWS::Events::EventBus",
+          "Properties": {
+            "Name": "AppointmentEventBridge"
+          }
+        },
+        "AppointmentApprovedRule": {
+          "Type": "AWS::Events::Rule",
+          "Properties": {
+            "EventBusName": {
+              "Ref": "AppointmentEventBridge"
+            },
+            "Name": "appointment-approved-rule",
+            "EventPattern": {
+              "source": [
+                "appointment.pe",
+                "appointment.cl"
+              ],
+              "detail-type": [
+                "appointment.confirmed"
+              ]
+            },
+            "Targets": [
+              {
+                "Arn": {
+                  "Fn::GetAtt": [
+                    "SQSApprovedQueue",
+                    "Arn"
+                  ]
+                },
+                "Id": "SendToApprovedSQS"
+              }
+            ]
+          }
+        },
+        "SQSApprovedQueuePolicy": {
+          "Type": "AWS::SQS::QueuePolicy",
+          "Properties": {
+            "Queues": [
+              {
+                "Ref": "SQSApprovedQueue"
+              }
+            ],
+            "PolicyDocument": {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Sid": "AllowEventBridgeSendMessage",
+                  "Effect": "Allow",
+                  "Principal": {
+                    "Service": "events.amazonaws.com"
+                  },
+                  "Action": "sqs:SendMessage",
+                  "Resource": {
+                    "Fn::GetAtt": [
+                      "SQSApprovedQueue",
+                      "Arn"
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        },
+        "SNSSubscriptionPE": {
+          "Type": "AWS::SNS::Subscription",
+          "Properties": {
+            "TopicArn": {
+              "Ref": "AppointmentSNS"
+            },
+            "Protocol": "sqs",
+            "Endpoint": {
+              "Fn::GetAtt": [
+                "SQSPEQueue",
+                "Arn"
+              ]
+            },
+            "FilterPolicy": {
+              "countryISO": [
+                "PE"
+              ]
+            }
+          }
+        },
+        "SNSSubscriptionCL": {
+          "Type": "AWS::SNS::Subscription",
+          "Properties": {
+            "TopicArn": {
+              "Ref": "AppointmentSNS"
+            },
+            "Protocol": "sqs",
+            "Endpoint": {
+              "Fn::GetAtt": [
+                "SQSCLQueue",
+                "Arn"
+              ]
+            },
+            "FilterPolicy": {
+              "countryISO": [
+                "CL"
+              ]
+            }
+          }
+        },
+        "SQSPolicyAllowSNS": {
+          "Type": "AWS::SQS::QueuePolicy",
+          "Properties": {
+            "Queues": [
+              {
+                "Ref": "SQSPEQueue"
+              },
+              {
+                "Ref": "SQSCLQueue"
+              }
+            ],
+            "PolicyDocument": {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Sid": "AllowSNSSendMessage",
+                  "Effect": "Allow",
+                  "Principal": {
+                    "Service": "sns.amazonaws.com"
+                  },
+                  "Action": "sqs:SendMessage",
+                  "Resource": [
+                    {
+                      "Fn::GetAtt": [
+                        "SQSPEQueue",
+                        "Arn"
+                      ]
+                    },
+                    {
+                      "Fn::GetAtt": [
+                        "SQSCLQueue",
+                        "Arn"
+                      ]
+                    }
+                  ],
+                  "Condition": {
+                    "ArnEquals": {
+                      "aws:SourceArn": {
+                        "Ref": "AppointmentSNS"
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      },
+      "Outputs": {
+        "ServerlessDeploymentBucketName": {
+          "Value": "serverless-framework-deployments-us-east-1-fe035afd-2c4b",
+          "Export": {
+            "Name": "sls-appointment-service-dev-ServerlessDeploymentBucketName"
+          }
+        },
+        "AppointmentLambdaFunctionQualifiedArn": {
+          "Description": "Current Lambda function version",
+          "Value": {
+            "Ref": "AppointmentLambdaVersionzap07N7sDNkSpXTWKFwSvoEXj5b84cB8geLq8daEtA"
+          },
+          "Export": {
+            "Name": "sls-appointment-service-dev-AppointmentLambdaFunctionQualifiedArn"
+          }
+        },
+        "AppointmentPELambdaFunctionQualifiedArn": {
+          "Description": "Current Lambda function version",
+          "Value": {
+            "Ref": "AppointmentPELambdaVersionyPiLig0SUBGXCF7qcwdAuGFN4WSEB886mfoYjdvgWrQ"
+          },
+          "Export": {
+            "Name": "sls-appointment-service-dev-AppointmentPELambdaFunctionQualifiedArn"
+          }
+        },
+        "AppointmentCLLambdaFunctionQualifiedArn": {
+          "Description": "Current Lambda function version",
+          "Value": {
+            "Ref": "AppointmentCLLambdaVersionI7tr9UQwlX2rGMpV8wA9lxY2UM7W21pxIWKpdNLtJ5g"
+          },
+          "Export": {
+            "Name": "sls-appointment-service-dev-AppointmentCLLambdaFunctionQualifiedArn"
+          }
+        },
+        "HttpApiId": {
+          "Description": "Id of the HTTP API",
+          "Value": {
+            "Ref": "HttpApi"
+          },
+          "Export": {
+            "Name": "sls-appointment-service-dev-HttpApiId"
+          }
+        },
+        "HttpApiUrl": {
+          "Description": "URL of the HTTP API",
+          "Value": {
+            "Fn::Join": [
+              "",
+              [
+                "https://",
+                {
+                  "Ref": "HttpApi"
+                },
+                ".execute-api.",
+                {
+                  "Ref": "AWS::Region"
+                },
+                ".",
+                {
+                  "Ref": "AWS::URLSuffix"
+                }
+              ]
+            ]
+          },
+          "Export": {
+            "Name": "sls-appointment-service-dev-HttpApiUrl"
+          }
+        }
+      }
+    }
+  }
+}
